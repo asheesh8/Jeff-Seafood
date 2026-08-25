@@ -11,6 +11,45 @@ const menuGroups = [
   { index: '06', name: 'Kids & platters', note: 'Choices for younger guests and seafood platters made for sharing.' },
 ];
 
+const awards = [
+  {
+    title: 'Best Restaurant for Business Lunch',
+    years: ['2017', '2018', '2019', '2020', '2022', '2024', '2025'],
+    sourceLabel: 'View 2025 winners',
+    href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
+  },
+  {
+    title: 'Best Restaurant for Business Dinner',
+    years: ['2018', '2019', '2021', '2023', '2024', '2026'],
+    sourceLabel: 'View 2026 winners',
+    href: 'https://vermontbiz.com/news/2026/may/18/2026-best-business-vermont-recipients-announced',
+  },
+  {
+    title: 'Best Small/Medium Venue for Meetings & Events',
+    years: ['2025'],
+    sourceLabel: 'View 2025 winners',
+    href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
+  },
+];
+
+const onlineConnections = [
+  {
+    name: 'Tripadvisor',
+    note: 'Read traveler reviews',
+    href: 'https://www.tripadvisor.com/Restaurant_Review-g57385-d1968473-Reviews-Jeff_s_Maine_Seafood-Saint_Albans_Vermont.html',
+  },
+  {
+    name: 'Facebook',
+    note: 'News & restaurant updates',
+    href: 'https://www.facebook.com/jeffsmaineseafood',
+  },
+  {
+    name: 'VermontBiz',
+    note: 'See the 2025 winners',
+    href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
+  },
+];
+
 export default function Home() {
   return (
     <main id="main-content">
@@ -182,10 +221,36 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="awards-strip" aria-label="Recent Vermont Business Magazine awards">
-        <p>Vermont Business Magazine</p>
-        <div><strong>Best Business Lunch</strong><span>2025</span></div>
-        <div><strong>Best Venue for Meetings & Events</strong><span>2025</span></div>
+      <section className="recognition-section section-pad" id="recognition" aria-labelledby="recognition-title">
+        <div className="recognition-intro">
+          <h2 id="recognition-title">Recognized in Vermont. Recommended by travelers.</h2>
+          <p>VermontBiz readers have recognized Jeff&apos;s for business lunches, dinners, and gatherings across Franklin, Grand Isle, and Addison counties.</p>
+        </div>
+
+        <div className="award-ledger" aria-label="VermontBiz Best of Business awards">
+          <div className="award-ledger-header" aria-hidden="true">
+            <span>VermontBiz Best of Business</span>
+            <span>Winning years</span>
+            <span>Results</span>
+          </div>
+          {awards.map((award) => (
+            <a className="award-row" href={award.href} target="_blank" rel="noreferrer" key={award.title}>
+              <strong>{award.title}</strong>
+              <span className="award-years">{award.years.join(' · ')}</span>
+              <span className="award-source">{award.sourceLabel}</span>
+            </a>
+          ))}
+        </div>
+
+        <nav className="recognition-connections" aria-label="Find Jeff's Maine Seafood online">
+          <p>Stay connected</p>
+          {onlineConnections.map((connection) => (
+            <a href={connection.href} target="_blank" rel="noreferrer" key={connection.name}>
+              <strong>{connection.name}</strong>
+              <span>{connection.note}</span>
+            </a>
+          ))}
+        </nav>
       </section>
 
       <section className="visit-section section-pad" id="visit">
