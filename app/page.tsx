@@ -133,12 +133,13 @@ export default function Home() {
           <p className="eyebrow">Since the first fresh catch</p>
           <h2>From a roadside truck to a downtown landmark.</h2>
           <p className="story-lede">Jeff&apos;s began in 1979 as a seafood truck selling fresh catch three times a week. Demand led to a market and deli, then to the restaurant at 65 North Main Street in 1989.</p>
-          <p>The current owner, Katie Walsh, first joined Jeff&apos;s in 1999 and spent years hosting, serving, and bartending before acquiring the restaurant in December 2015. The room has evolved; its purpose has stayed simple—take good care of the food and the people around the table.</p>
+          <p>James and Kelli Jehle, who joined the Jeff&apos;s team in 2018, purchased the restaurant in 2025. They carry its next chapter forward after Katie Walsh&apos;s decade of ownership, keeping the focus on thoughtful food and warm local service.</p>
 
           <div className="history-line" aria-label="Jeff's Maine Seafood timeline">
             <div><strong>1979</strong><span>Roadside seafood truck</span></div>
             <div><strong>1989</strong><span>Restaurant opens here</span></div>
             <div><strong>2015</strong><span>Katie takes the helm</span></div>
+            <div><strong>2025</strong><span>James & Kelli take the helm</span></div>
           </div>
         </div>
       </section>
