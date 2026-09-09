@@ -1,5 +1,9 @@
+import SiteHeader from './components/site-header';
+import Link from 'next/link';
+
 const phoneHref = 'tel:+18025246135';
-const emailHref = 'mailto:info@jeffsmaineseafood.com';
+const contactHref = 'https://jeffsseafoodvt.com/#9348b19c-e100-4b57-87f3-917139bec823';
+const menusHref = 'https://jeffsseafoodvt.com/menus';
 const mapsHref = 'https://www.google.com/maps/search/?api=1&query=Jeff%27s+Maine+Seafood+65+North+Main+Street+Saint+Albans+VT+05478';
 
 const menuGroups = [
@@ -61,32 +65,7 @@ export default function Home() {
           <div className="hero-veil" />
         </div>
 
-        <header className="site-header">
-          <a className="wordmark" href="#main-content" aria-label="Jeff's Maine Seafood home">
-            <span>Jeff&apos;s</span>
-            <small>Maine Seafood</small>
-          </a>
-
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            <a href="#menus">Menus</a>
-            <a href="#story">Our story</a>
-            <a href="#spaces">The restaurant</a>
-            <a href="#visit">Visit</a>
-          </nav>
-
-          <a className="header-cta" href={phoneHref}>Reserve by phone</a>
-
-          <details className="mobile-menu">
-            <summary>Menu</summary>
-            <nav aria-label="Mobile navigation">
-              <a href="#menus"><span>01</span> Menus</a>
-              <a href="#story"><span>02</span> Our story</a>
-              <a href="#spaces"><span>03</span> The restaurant</a>
-              <a href="#visit"><span>04</span> Visit</a>
-              <a href={phoneHref}><span>05</span> Reserve by phone</a>
-            </nav>
-          </details>
-        </header>
+        <SiteHeader />
 
         <p className="hero-location">65 North Main · Saint Albans, Vermont</p>
 
@@ -133,7 +112,7 @@ export default function Home() {
           </div>
           <div className="section-heading-copy">
             <p>Seafood may lead the menu, but it is only the beginning. Jeff&apos;s serves steaks, chicken, pasta, salads, and nightly specials, with local ingredients whenever possible.</p>
-            <p className="menu-note">Selections and prices change with season and availability. Call for today&apos;s menu and nightly specials.</p>
+            <p className="menu-note">View the current lunch and dinner menus online. Selections and prices may change; call for nightly specials.</p>
           </div>
         </div>
 
@@ -157,7 +136,7 @@ export default function Home() {
               <span>From the kitchen</span>
               <p>Fresh seafood and familiar favorites, prepared to order.</p>
             </div>
-            <a className="button button-coral" href={phoneHref}>Ask about today&apos;s menu</a>
+            <a className="button button-coral" href={menusHref} target="_blank" rel="noreferrer">View lunch & dinner menus</a>
           </aside>
         </div>
       </section>
@@ -263,7 +242,7 @@ export default function Home() {
           <div>
             <p className="visit-label">Reservations</p>
             <a className="visit-primary" href={phoneHref}>(802) 524-6135</a>
-            <p>Please call the restaurant to reserve. Reservation requests are not accepted by email.</p>
+            <p>Please call the restaurant to reserve. For other inquiries, requests, or special events, use the restaurant&apos;s contact form.</p>
           </div>
           <div>
             <p className="visit-label">Hours</p>
@@ -279,7 +258,7 @@ export default function Home() {
 
         <div className="visit-actions">
           <a className="button button-light" href={phoneHref}>Reserve by phone</a>
-          <a className="button button-outline" href={emailHref}>Email the restaurant</a>
+          <a className="button button-outline" href={contactHref} target="_blank" rel="noreferrer">Contact the restaurant</a>
         </div>
       </section>
 
@@ -296,12 +275,14 @@ export default function Home() {
             <a href="#story">Our story</a>
             <a href="#spaces">The restaurant</a>
             <a href="#visit">Visit</a>
+            <Link href="/jobs">Jobs at Jeff&apos;s</Link>
           </div>
           <div>
             <p className="visit-label">Connect</p>
             <a href={phoneHref}>(802) 524-6135</a>
-            <a href={emailHref}>Email us</a>
+            <a href={contactHref} target="_blank" rel="noreferrer">Contact us</a>
             <a href="https://www.facebook.com/jeffsmaineseafood" target="_blank" rel="noreferrer">Facebook ↗</a>
+            <a href="https://www.instagram.com/jeffsseafoodvt" target="_blank" rel="noreferrer">Instagram ↗</a>
           </div>
         </div>
 
