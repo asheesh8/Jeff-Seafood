@@ -1,4 +1,5 @@
 import type { JobItem, MenuItem } from '../defaults';
+import type { StoredPartyInquiry } from '../inquiry-storage';
 
 /**
  * Everything the restaurant can edit, held in a single small JSON document.
@@ -9,7 +10,10 @@ import type { JobItem, MenuItem } from '../defaults';
 export type StoreData = {
   content: Record<string, string>;
   menus: MenuItem[];
+  menusInitialized?: boolean;
   jobs: JobItem[];
+  partyInquiries?: StoredPartyInquiry[];
+  jobsInitialized?: boolean;
   updatedAt: string;
 };
 

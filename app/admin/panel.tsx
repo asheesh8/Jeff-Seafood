@@ -9,6 +9,8 @@ import ContentForm from './content-form';
 import MenusPanel from './menus-panel';
 import JobsPanel from './jobs-panel';
 import HowTo from './how-to';
+import PartiesPanel from './parties-panel';
+import type { PartyInquiry } from '../lib/party-inquiries';
 
 type Section = { id: string; label: string };
 
@@ -18,6 +20,8 @@ const SECTIONS: Section[] = [
   { id: 'group:announcement', label: 'Announcement bar' },
   { id: 'menus', label: 'Menus' },
   { id: 'jobs', label: 'Jobs' },
+  { id: 'parties', label: 'Party inquiries' },
+  { id: 'group:photos', label: 'Website photos' },
   { id: 'group:visit', label: 'Hours & visiting' },
   { id: 'how-to', label: 'How this works' },
 ];
@@ -28,12 +32,18 @@ export default function Panel({
   menus,
   jobs,
   storage,
+  inquiries,
+  unreadableInquiries,
+  jobsInitialized,
 }: {
   groups: GroupDef[];
   content: Content;
   menus: MenuItem[];
   jobs: JobItem[];
   storage: StorageStatus;
+  inquiries: PartyInquiry[];
+  unreadableInquiries: number;
+  jobsInitialized: boolean;
 }) {
   const [active, setActive] = useState('group:announcement');
 
@@ -101,9 +111,11 @@ export default function Panel({
         ) : null}
 
         {active === 'menus' ? (
-          <MenusPanel menus={menus} canUpload={storage.ready} />
+          <MenusPanel menus={menus} />
         ) : active === 'jobs' ? (
-          <JobsPanel jobs={jobs} />
+          <JobsPanel jobs={jobs} initialized={jobsInitialized} />
+        ) : active === 'parties' ? (
+          <PartiesPanel inquiries={inquiries} unreadable={unreadableInquiries} />
         ) : active === 'how-to' ? (
           <HowTo />
         ) : group ? (

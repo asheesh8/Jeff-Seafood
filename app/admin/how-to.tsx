@@ -30,7 +30,17 @@ export default function HowTo() {
       </div>
 
       <div className="admin-card">
-        <h3>The four things you can change</h3>
+        <h3>Managing the website</h3>
+
+        <details>
+          <summary>Where do party inquiries go?</summary>
+          <p>Open <strong>Party inquiries</strong> to read requests from the Room for Parties page. Contact the guest by email or phone to arrange the event. Requests are not automatically confirmed, and email notifications are not sent.</p>
+        </details>
+
+        <details>
+          <summary>How do I replace a photo?</summary>
+          <p>Open <strong>Website photos</strong>, upload a replacement, and save. Add a short description of the photo for visitors using screen readers.</p>
+        </details>
 
         <details>
           <summary>We’re closed Thursday for a private event — how do I say so?</summary>
@@ -44,14 +54,14 @@ export default function HowTo() {
         <details>
           <summary>How do I put a new menu up?</summary>
           <p>
-            Open <strong>Menus</strong> → <strong>Add a menu</strong>. Give it a name, a one-line
-            description, and attach a photo or PDF of the menu (up to 10 MB). Visitors tap the row on
-            the home page and the file opens.
+            Open <strong>Menus</strong> → <strong>Add a menu</strong>. Give it a name and description,
+            then add sections and dishes. Each dish has a name, description, price, and visibility
+            switch. Click <strong>Save menu</strong> to update the homepage.
           </p>
           <p>
-            To replace an existing menu, click <strong>Edit</strong> on it and attach the new file.
-            Leaving the file box empty keeps the one that is already there. Use the arrows to change
-            the order they appear in.
+            To change a price or dish, click the menu’s <strong>Edit</strong> button and open its
+            section. Use the arrows to change the order of menus, sections, or dishes. Hide a dish or
+            section when it is unavailable; turn it back on when it returns.
           </p>
         </details>
 
@@ -98,7 +108,7 @@ export default function HowTo() {
           <summary>Can I work from my phone?</summary>
           <p>
             Yes. Go to the same <code>/admin</code> address in your phone browser. The menu along the
-            top scrolls sideways, and menu photos can come straight from your camera roll.
+            top scrolls sideways, and dishes and prices can be edited from your phone.
           </p>
         </details>
 

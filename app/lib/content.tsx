@@ -1,8 +1,8 @@
 import { readStore } from './store';
+import { resolveMenus, publishedMenus } from './menu-helpers';
 import {
   DEFAULT_CONTENT,
   DEFAULT_JOBS,
-  DEFAULT_MENUS,
   type JobItem,
   type MenuItem,
 } from './defaults';
@@ -27,20 +27,15 @@ export async function loadContent(): Promise<Content> {
 }
 
 export async function loadMenus({ includeDrafts = false } = {}): Promise<MenuItem[]> {
-  const { menus } = await readStore();
-
-  // An untouched store means the owners have not set menus up yet, so the
-  // original six categories still show on the site.
-  if (menus.length === 0) return includeDrafts ? [] : DEFAULT_MENUS;
-
-  const sorted = [...menus].sort((a, b) => a.sortOrder - b.sortOrder);
-  return includeDrafts ? sorted : sorted.filter((menu) => menu.status === 'published');
+  const { menus, menusInitialized } = await readStore();
+  const sorted = resolveMenus(menus, menusInitialized);
+  return includeDrafts ? sorted : publishedMenus(sorted);
 }
 
 export async function loadJobs({ includeDrafts = false } = {}): Promise<JobItem[]> {
-  const { jobs } = await readStore();
+  const { jobs, jobsInitialized } = await readStore();
 
-  if (jobs.length === 0) return includeDrafts ? [] : DEFAULT_JOBS;
+  if (jobs.length === 0) return includeDrafts || jobsInitialized ? [] : DEFAULT_JOBS;
 
   const sorted = [...jobs].sort((a, b) => a.sortOrder - b.sortOrder);
   return includeDrafts ? sorted : sorted.filter((job) => job.status === 'published');
@@ -77,13 +72,4 @@ export function withBreaks(value: string | undefined): React.ReactNode[] {
 
 export function telHref(content: Content): string {
   return `tel:${content['site.phone_dial']}`;
-}
-
-/** Where a menu row points: its uploaded file, its own link, or the shared menus page. */
-export function menuHref(menu: MenuItem, content: Content): string | null {
-  // fileUrl is absolute where the host serves blobs itself, and a /uploads/…
-  // path where the file comes back through this app.
-  if (menu.fileUrl) return menu.fileUrl;
-  if (menu.linkUrl) return menu.linkUrl;
-  return content['site.menus_url'] || null;
 }

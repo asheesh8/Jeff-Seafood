@@ -5,7 +5,7 @@ import { deleteJobAction, saveJobAction, seedJobsAction, type ActionState } from
 import type { JobItem } from '../lib/defaults';
 import { Note, SubmitButton } from './widgets';
 
-export default function JobsPanel({ jobs }: { jobs: JobItem[] }) {
+export default function JobsPanel({ jobs, initialized = false }: { jobs: JobItem[]; initialized?: boolean }) {
   const [editing, setEditing] = useState<JobItem | 'new' | null>(null);
   const [saveState, saveAction] = useActionState<ActionState, FormData>(saveJobAction, {});
   const [listState, listAction] = useActionState<ActionState, FormData>(
@@ -44,8 +44,7 @@ export default function JobsPanel({ jobs }: { jobs: JobItem[] }) {
         <form className="admin-empty" action={listAction}>
           <input type="hidden" name="intent" value="seed" />
           <p style={{ marginTop: 0 }}>
-            No positions saved yet, so the Jobs page is showing the two built-in postings: Line Cook
-            and Dishwasher.
+            {initialized ? 'No positions are posted. The Jobs page shows that there are no current openings.' : 'No positions saved yet, so the Jobs page is showing the two built-in postings: Line Cook and Dishwasher.'}
           </p>
           <SubmitButton variant="quiet" pendingLabel="Copying…">
             Copy those two here so I can edit them

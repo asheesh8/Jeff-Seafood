@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { logIn, logOut, requireSignedIn } from '../lib/auth';
 import { putFile, updateStore } from '../lib/store';
+import { resolveMenus, validateMenuSections } from '../lib/menu-helpers';
 import { CONTENT_GROUPS, DEFAULT_JOBS, DEFAULT_MENUS, type JobItem, type MenuItem } from '../lib/defaults';
 
 export type ActionState = { ok?: string; error?: string };
@@ -27,6 +28,8 @@ function refresh() {
   revalidatePath('/admin');
   revalidatePath('/');
   revalidatePath('/jobs');
+  revalidatePath('/our-story');
+  revalidatePath('/parties');
 }
 
 // --- sign in / out ----------------------------------------------------------
@@ -166,122 +169,81 @@ function nextOrder(items: { sortOrder: number }[]): number {
 
 // --- menus ------------------------------------------------------------------
 
+
 export async function saveMenuAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSignedIn();
-
   const title = String(formData.get('title') ?? '').trim();
-  if (!title) return { error: 'Give the menu a name.' };
-
-  const existingId = String(formData.get('id') ?? '').trim();
   const blurb = String(formData.get('blurb') ?? '').trim();
-  const linkUrl = String(formData.get('link_url') ?? '').trim() || null;
-  const status: MenuItem['status'] = formData.get('status') === 'draft' ? 'draft' : 'published';
-
-  let fileUrl: string | null = null;
-  let fileType: string | null = null;
-
+  const note = String(formData.get('note') ?? '').trim();
+  const existingId = String(formData.get('id') ?? '').trim();
+  if (!title || title.length > 120 || blurb.length > 500 || note.length > 2000) return { error: 'Check the menu name, description, and service notes.' };
+  let sections;
   try {
-    const file = uploadedFile(formData, 'file');
-    if (file) {
-      fileUrl = await storeUpload(file, 'menus');
-      fileType = file.type;
-    }
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : 'That upload did not work.' };
-  }
-
-  const result = await updateStore((current) => {
+    const raw = String(formData.get('sections') ?? '[]');
+    if (raw.length > 250000) return { error: 'This menu is too large. Split it into smaller menus.' };
+    sections = validateMenuSections(JSON.parse(raw));
+  } catch (error) { return { error: error instanceof Error ? error.message : 'Check the menu sections and dishes.' }; }
+  const status: MenuItem['status'] = formData.get('status') === 'draft' ? 'draft' : 'published';
+  let found = true;
+  const result = await updateStore(current => {
+    const menus = resolveMenus(current.menus, current.menusInitialized);
+    const fields = { title, blurb, note, sections, status };
     if (existingId) {
-      const menus = current.menus.map((menu) =>
-        menu.id === existingId
-          ? {
-              ...menu,
-              title,
-              blurb,
-              linkUrl,
-              status,
-              // Keep the current file when the owner edits without re-uploading.
-              fileUrl: fileUrl ?? menu.fileUrl,
-              fileType: fileUrl ? fileType : menu.fileType,
-            }
-          : menu,
-      );
-      return { ...current, menus };
+      found = menus.some(menu => menu.id === existingId);
+      if (!found) return current;
+      return { ...current, menusInitialized: true, menus: menus.map(menu => menu.id === existingId ? { ...menu, ...fields } : menu) };
     }
-
-    const menu: MenuItem = {
-      id: uniqueId(current.menus.map((item) => item.id), slugify(title)),
-      title,
-      blurb,
-      fileUrl,
-      fileType,
-      linkUrl,
-      sortOrder: nextOrder(current.menus),
-      status,
-    };
-    return { ...current, menus: [...current.menus, menu] };
+    return { ...current, menusInitialized: true, menus: [...menus, {
+      id: uniqueId(menus.map(menu => menu.id), slugify(title)), sortOrder: nextOrder(menus),
+      fileUrl: null, fileType: null, linkUrl: null, ...fields,
+    }] };
   });
   if (!result.ok) return { error: result.error };
-
+  if (!found) return { error: 'This menu no longer exists. Refresh the admin panel.' };
   refresh();
-  return { ok: existingId ? `“${title}” updated.` : `“${title}” added.` };
+  return { ok: existingId ? 'Menu saved. Refresh the homepage to see your changes.' : 'Menu added. Add sections and dishes to display it on the homepage.' };
 }
 
 export async function deleteMenuAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSignedIn();
-
   const id = String(formData.get('id') ?? '');
-  const result = await updateStore((current) => ({
-    ...current,
-    menus: current.menus.filter((menu) => menu.id !== id),
+  const result = await updateStore(current => ({
+    ...current, menusInitialized: true,
+    menus: resolveMenus(current.menus, current.menusInitialized).filter(menu => menu.id !== id),
   }));
   if (!result.ok) return { error: result.error };
-
   refresh();
   return { ok: 'Menu removed.' };
 }
 
 export async function moveMenuAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSignedIn();
-
   const id = String(formData.get('id') ?? '');
   const step = formData.get('direction') === 'up' ? -1 : 1;
-  let moved = false;
-
-  const result = await updateStore((current) => {
-    const menus = [...current.menus].sort((a, b) => a.sortOrder - b.sortOrder);
-    const index = menus.findIndex((menu) => menu.id === id);
+  const result = await updateStore(current => {
+    const menus = resolveMenus(current.menus, current.menusInitialized);
+    const index = menus.findIndex(menu => menu.id === id);
     const target = index + step;
-    if (index === -1 || target < 0 || target >= menus.length) return current;
-
+    if (index < 0 || target < 0 || target >= menus.length) return current;
     [menus[index], menus[target]] = [menus[target], menus[index]];
-    moved = true;
-    return { ...current, menus: menus.map((menu, position) => ({ ...menu, sortOrder: position + 1 })) };
+    return { ...current, menusInitialized: true, menus: menus.map((menu, index) => ({ ...menu, sortOrder: index + 1 })) };
   });
   if (!result.ok) return { error: result.error };
-  if (!moved) return { ok: 'Already at the end of the list.' };
-
   refresh();
-  return { ok: 'Order updated.' };
+  return { ok: 'Menu order updated.' };
 }
 
-/** Copies the six built-in categories into the store so they can be edited. */
 export async function seedMenusAction(): Promise<ActionState> {
   await requireSignedIn();
-
   let already = false;
-  const result = await updateStore((current) => {
-    if (current.menus.length > 0) {
-      already = true;
-      return current;
-    }
-    return { ...current, menus: DEFAULT_MENUS.map((menu) => ({ ...menu })) };
+  const result = await updateStore(current => {
+    if (current.menus.length) { already = true; return current; }
+    return { ...current, menusInitialized: true, menus: structuredClone(DEFAULT_MENUS) };
   });
   if (!result.ok) return { error: result.error };
-  if (already) return { error: 'You already have menus here.' };
-
+  if (already) return { error: 'Remove existing menus before restoring the imported menus.' };
   refresh();
-  return { ok: 'The six starting categories are now yours to edit.' };
+  return { ok: 'The imported lunch, dinner, and dessert menus have been restored.' };
 }
 
 // --- jobs -------------------------------------------------------------------
@@ -308,7 +270,7 @@ export async function saveJobAction(_prev: ActionState, formData: FormData): Pro
   const result = await updateStore((current) => {
     if (existingId) {
       const jobs = current.jobs.map((job) => (job.id === existingId ? { ...job, ...fields } : job));
-      return { ...current, jobs };
+      return { ...current, jobs, jobsInitialized: true };
     }
 
     const job: JobItem = {
@@ -316,7 +278,7 @@ export async function saveJobAction(_prev: ActionState, formData: FormData): Pro
       sortOrder: nextOrder(current.jobs),
       ...fields,
     };
-    return { ...current, jobs: [...current.jobs, job] };
+    return { ...current, jobs: [...current.jobs, job], jobsInitialized: true };
   });
   if (!result.ok) return { error: result.error };
 
@@ -331,6 +293,7 @@ export async function deleteJobAction(_prev: ActionState, formData: FormData): P
   const result = await updateStore((current) => ({
     ...current,
     jobs: current.jobs.filter((job) => job.id !== id),
+    jobsInitialized: true,
   }));
   if (!result.ok) return { error: result.error };
 
@@ -347,7 +310,7 @@ export async function seedJobsAction(): Promise<ActionState> {
       already = true;
       return current;
     }
-    return { ...current, jobs: DEFAULT_JOBS.map((job) => ({ ...job, duties: [...job.duties] })) };
+    return { ...current, jobs: DEFAULT_JOBS.map((job) => ({ ...job, duties: [...job.duties] })), jobsInitialized: true };
   });
   if (!result.ok) return { error: result.error };
   if (already) return { error: 'You already have positions here.' };

@@ -10,14 +10,14 @@ Workers**. Same code, same data shape; only the storage driver differs.
 ## Deploying to Vercel
 
 1. **Import the repo** at [vercel.com/new](https://vercel.com/new) — pick
-   `asheesh8/Jeff-Seafood`. `vercel.json` pins the framework to Next.js, so no
+   `terrijambo/jeff-seafood`. `vercel.json` pins the framework to Next.js, so no
    build settings need changing. (The repo also contains a `vite.config.ts` for
    the Cloudflare target; without that pin Vercel could mistake this for a Vite
    app.)
 
 2. **Add a Blob store.** Project → Storage → Create → Blob. Vercel injects
    `BLOB_READ_WRITE_TOKEN` automatically. This holds both the content document
-   and the uploaded menu files.
+   and uploaded website photos. Menu dishes and prices are structured content.
 
 3. **Redeploy** so the Blob token is picked up.
 
@@ -76,7 +76,8 @@ Everything editable lives in one document at `site/data.json`:
 ```jsonc
 {
   "content": { "announcement.text": "…" },  // only keys that differ from default
-  "menus":   [ { "id": "lunch", "fileUrl": "…", "sortOrder": 1, … } ],
+  "menus":   [ { "id": "lunch", "sections": [ … ], "sortOrder": 1, … } ],
+  "menusInitialized": true,
   "jobs":    [ … ],
   "updatedAt": "2026-09-19T12:36:55.937Z"
 }
@@ -132,27 +133,38 @@ applicants who are not Gmail users.
 
 ## Uploads
 
-Menu files and photos are stored under a content-addressed key (a hash of the
-file), so replacing one produces a new URL instead of a stale cached copy.
+Website photos are stored under a content-addressed key (a hash of the file), so replacing one produces a new URL instead of a stale cached copy. Menu dishes and prices are saved directly in the content document.
 
 Limits: 10 MB, and JPG / PNG / WEBP / GIF / AVIF / PDF only.
 
-## What is not editable
+## Interactive menus
 
-The panel covers four things: the announcement bar, menus, jobs, and hours &
-visiting. Everything else renders from `DEFAULT_CONTENT` and is changed in code.
+The homepage shows Lunch, Dinner, and Dessert menus imported from the official 2026 PDFs. Customers can switch menus, filter sections, and search names and ingredients without leaving the homepage.
 
-That includes all the photos (hero, story, lounge, the room grid), the hero
-headline and intro, the welcome, story, gather and restaurant sections, the
-phone number, social links and footer, and the VermontBiz awards table.
+Open **Menus** and select **Edit Lunch**, **Edit Dinner**, or **Edit Dessert**. Open a section to edit dishes. Add sections or dishes, edit names, prices and descriptions, use arrows to reorder, and turn visibility off for unavailable items. Save the menu to apply changes. Menu and section notes support side options, supplements, and service notices. Prices are text, so sizes and market prices are supported.
+
+Imported menus are editable immediately. Legacy records with matching IDs receive the corresponding imported sections until staff save changes. Removing every menu shows an update message; it does not restore defaults. Use **Restore imported menus** when the list is empty to deliberately restore the source data. Historical uploaded files and external URLs are retained for compatibility but are not used by the interactive menu.
+
+## Photos and page copy
+
+The panel covers the announcement bar, menus, jobs, hours, and website photos. The four public pages share the same navigation and footer. Page copy, the phone number, social links, and curated review excerpts are maintained in code.
+
+Open **Website photos** to replace the home hero, menu photo, Our Story photo, party photo, or Jobs photo. Add descriptive alternative text for content photos. The decorative hero has an empty alternative description.
 
 All of it is still keyed through the content layer, so re-exposing any of it is
 a matter of pasting its group definition back into `CONTENT_GROUPS` and adding a
 line to `SECTIONS` in `app/admin/panel.tsx` — the forms and the save path
 already work.
 
-Note that `Maine` still appears inside the Google Maps and Tripadvisor URLs.
-Those are external identifiers, not branding — editing them breaks the links.
+## Party inquiries
+
+The Room for Parties form saves requests into **Party inquiries** in `/admin`. Each request includes contact details, preferred date and time, estimated guests, occasion, and a message. Staff contact the guest to arrange the booking; no email notification or automatic confirmation is sent.
+
+Production requires both a real `ADMIN_PASSWORD` and a stable, random `PARTY_INQUIRY_SECRET`, plus working content storage. Set these as environment variables on Vercel or secret bindings on Cloudflare before launch. Without them, the form gives guests the restaurant phone number instead of accepting a request.
+
+Guest details are encrypted with AES-GCM before entering the shared storage document. Keep a secure backup of `PARTY_INQUIRY_SECRET`; changing it makes existing inquiries unreadable. It is independent of the admin password, so changing staff sign-in details does not lose inquiries. The local development key lives in ignored `.data/party-inquiry.key` and must stay private. The public upload endpoint serves only generated menu and photo files.
+
+Jobs can be edited, hidden, or removed. Removing the last saved position leaves the public page with no current openings; it does not restore the built-in jobs. The admin offers a button to restore the default postings deliberately.
 
 ## Worth knowing
 
@@ -161,7 +173,6 @@ Those are external identifiers, not branding — editing them breaks the links.
 - There is no rate limiting on sign-in, only a 400 ms delay on a wrong password.
   Make the real password long. If this needs hardening, a counter keyed by IP in
   the same document is the natural next step.
-- Deleting a menu removes it from the document but leaves its file in storage.
-  Harmless, but a periodic sweep would be tidy.
+- Deleting a menu removes its sections and dishes. Historical uploaded files remain in storage.
 - Vercel Blob is a public store: anyone with the URL of an uploaded menu can
   read it. That is the same exposure as any file linked from the site.

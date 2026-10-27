@@ -14,9 +14,9 @@ export async function GET(
   const { key } = await params;
   const objectKey = key.join('/');
 
-  // Keys are generated server-side on upload, so the only thing to guard here
-  // is path traversal from a hand-typed URL.
-  if (!objectKey || objectKey.includes('..')) {
+  // Only uploaded public media may pass through this endpoint. The local
+  // storage directory also holds private encryption material and site data.
+  if (!/^(menus|photos)\/[a-f0-9]{20}\.(jpg|png|webp|gif|avif|pdf)$/.test(objectKey)) {
     return new Response('Not found', { status: 404 });
   }
 

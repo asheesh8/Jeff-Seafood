@@ -443,3 +443,16 @@
   .admin-item { grid-template-columns: minmax(0, 1fr); }
   .admin-item-tools { justify-content: flex-start; }
 }
+
+/* Structured menu editing */
+.menu-admin-top { margin: 0 0 1.25rem; padding: 0; border: 0; }
+.menu-section-editor { margin: 1.25rem 0; border: 1px solid var(--admin-line, #cbd0cf); }
+.menu-section-editor > summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem; cursor: pointer; font-weight: 600; background: rgba(11,30,39,.035); }
+.menu-section-editor > summary span { font-size: .8rem; font-weight: 400; }
+.menu-section-editor-body { padding: 1.25rem; }
+.menu-edit-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.dish-editor { min-width: 0; margin: 1.75rem 0; padding: 1.1rem; border: 1px solid #cbd0cf; }
+.dish-editor legend { padding-inline: .5rem; font-size: .9rem; font-weight: 600; }
+.menu-edit-tools .dish-visibility { display: inline-flex; align-items: center; gap: .5rem; margin-right: auto; font-size: .8rem; }
+.menu-editor .dish-visibility input { width: 1rem; height: 1rem; padding: 0; }
+@media (max-width: 620px) { .menu-section-editor-body, .dish-editor { padding: .8rem; } }
