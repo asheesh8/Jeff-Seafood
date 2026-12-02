@@ -3,12 +3,13 @@ import SiteHeader from './components/site-header';
 import InteractiveMenu from './components/interactive-menu';
 import SiteFooter from './components/site-footer';
 import Announcement from './components/announcement';
-import { loadContent, loadMenus, telHref, toLines, withBreaks } from './lib/content';
+import { loadContent, loadMenus, openingHours, telHref, withBreaks } from './lib/content';
 import { GOOGLE_REVIEWS, REVIEW_SOURCE } from './lib/reviews';
 
 export default async function Home() {
   const [content, menus] = await Promise.all([loadContent(), loadMenus()]);
   const phone = telHref(content);
+  const hours = openingHours(content);
   return (
     <main id="main-content" className="home-page">
       <a className="skip-link" href="#menus">Skip to menus</a>
@@ -20,7 +21,7 @@ export default async function Home() {
           <div className="hero-veil" />
         </div>
         <div className="hero-copy">
-          <p className="eyebrow eyebrow-light">Saint Albans, Vermont</p>
+          <p className="eyebrow eyebrow-light">From the Coast to Taylor Park</p>
           <h1 id="hero-title">Jeff’s<br />Seafood</h1>
           <p className="hero-intro">{content['hero.intro']}</p>
           <div className="hero-actions">
@@ -28,7 +29,7 @@ export default async function Home() {
             <a className="text-link text-link-light" href={phone}>Call to reserve <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div className="hero-hours"><span>{content['visit.hours_open_days']}</span><strong>{content['visit.hours_open_times']}</strong></div>
+        <div className="hero-hours">{hours.map(({ days, times }) => <div key={days}><span>{days}</span> <strong>{times}</strong></div>)}</div>
       </section>
 
       <section className="menu-section section-pad" id="menus" aria-labelledby="menus-title">
@@ -41,7 +42,7 @@ export default async function Home() {
 
       <section className="home-links section-pad" aria-label="More at Jeff’s">
         <article><p className="eyebrow">Since 1979</p><h2>Our Story</h2><p>A roadside seafood truck. A market and deli. A restaurant beside Taylor Park.</p><Link className="text-link" href="/our-story">Read our story <span aria-hidden="true">↗</span></Link></article>
-        <article><p className="eyebrow">Gather at Jeff’s</p><h2>Parties</h2><p>{content['gather.body']}</p><Link className="text-link" href="/parties">Room for Parties <span aria-hidden="true">↗</span></Link></article>
+        <article><p className="eyebrow">Gather at Jeff’s</p><h2>Events &amp; Catering</h2><p>{content['gather.body']}</p><Link className="text-link" href="/parties">Explore Events &amp; Catering <span aria-hidden="true">↗</span></Link></article>
       </section>
 
       <section className="reviews-section section-pad" aria-labelledby="reviews-title">
@@ -55,7 +56,7 @@ export default async function Home() {
         <div className="visit-heading"><p className="eyebrow eyebrow-light">65 North Main Street</p><h2 id="visit-title">Visit Jeff’s</h2></div>
         <div className="visit-grid">
           <div><p className="visit-label">Reservations</p><a className="visit-primary" href={phone}>{content['site.phone_display']}</a><p>{content['visit.reservations_note']}</p></div>
-          <div><p className="visit-label">Hours</p><p><strong>{content['visit.hours_open_days']}</strong><br />{content['visit.hours_open_times']}{toLines(content['visit.hours_extra']).map(note => <span key={note}><br />{note}</span>)}</p><p><strong>{content['visit.hours_closed_days']}</strong><br />{content['visit.hours_closed_note']}</p></div>
+          <div><p className="visit-label">Hours</p>{hours.map(({ days, times }) => <p key={days}><strong>{days}</strong><br />{times}</p>)}<p>{withBreaks(content['visit.hours_extra'])}</p><p><strong>{content['visit.hours_closed_days']}</strong><br />{content['visit.hours_closed_note']}</p></div>
           <div><p className="visit-label">Find us</p><address>{withBreaks(content['visit.address'])}</address><a className="text-link text-link-light" href={content['site.maps_url']} target="_blank" rel="noreferrer">Directions <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>

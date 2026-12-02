@@ -70,6 +70,13 @@ export function withBreaks(value: string | undefined): React.ReactNode[] {
   );
 }
 
+export function openingHours(content: Content): { days: string; times: string }[] {
+  return [
+    { days: content['visit.hours_open_days'], times: content['visit.hours_open_times'] },
+    { days: content['visit.hours_second_days'], times: content['visit.hours_second_times'] },
+  ].filter(({ days, times }) => days && times);
+}
+
 export function telHref(content: Content): string {
   return `tel:${content['site.phone_dial']}`;
 }

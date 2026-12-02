@@ -9,7 +9,7 @@ export default function SiteHeader({ content, active }: { content: Content; acti
     { href: '/#menus', label: 'Menus' },
     { href: '/our-story', label: 'Our Story', page: 'story' },
     { href: '/jobs', label: 'Jobs', page: 'jobs' },
-    { href: '/parties', label: 'Room for Parties', page: 'parties' },
+    { href: '/parties', label: 'Events & Catering', page: 'parties' },
   ];
   const closeMenu = () => { if (menu.current) menu.current.open = false; };
   return <header className="site-header">

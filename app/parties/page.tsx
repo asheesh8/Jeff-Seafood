@@ -5,7 +5,7 @@ import SiteFooter from '../components/site-footer';
 import { loadContent, telHref } from '../lib/content';
 import PartyForm from './party-form';
 
-export const metadata: Metadata = { title: 'Room for Parties | Jeff’s Seafood', description: 'Plan your next celebration, business gathering, or group dinner at Jeff’s Seafood in Saint Albans, Vermont.' };
+export const metadata: Metadata = { title: 'Events & Catering | Jeff’s Seafood', description: 'Plan a celebration, group dinner, or off-site catered event with Jeff’s Seafood in Saint Albans, Vermont.' };
 
 export default async function Parties() {
   const content = await loadContent();
@@ -13,7 +13,7 @@ export default async function Parties() {
     <a className="skip-link" href="#party-inquiry">Skip to party inquiry</a>
     <Announcement content={content} /><SiteHeader content={content} active="parties" />
     <section className="page-intro party-intro section-pad">
-      <div><p className="eyebrow">Gather at Jeff’s</p><h1>Room for Parties</h1><p>{content['gather.body']}</p><a className="text-link" href="#party-inquiry">Plan your event <span aria-hidden="true">↓</span></a></div>
+      <div><p className="eyebrow">Gather at Jeff’s</p><h1>Events &amp; Catering</h1><p>{content['gather.body']}</p><a className="text-link" href="#party-inquiry">Plan your event <span aria-hidden="true">↓</span></a></div>
       <figure><img src={content['gather.image']} alt={content['gather.image_alt']} width="900" height="1200" /></figure>
     </section>
     <section className="party-contact section-pad" id="party-inquiry" aria-labelledby="party-form-title">

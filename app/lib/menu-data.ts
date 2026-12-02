@@ -1,7 +1,7 @@
-// Imported from the restaurant’s official 2026 lunch and dinner PDFs.
-// See CONTENT-SOURCES.md. Ingredient descriptions normalized for readability.
 import type { MenuItem } from './menu-types';
 
+// Lunch and dinner transcribed from the official Fall 2026 menu PDFs.
+// Existing dessert choices are retained; the fall PDFs do not list desserts.
 export const IMPORTED_MENUS: MenuItem[] = [
   {
     "id": "lunch",
@@ -24,70 +24,56 @@ export const IMPORTED_MENUS: MenuItem[] = [
           {
             "id": "bacon-wrapped-scallops",
             "name": "Bacon Wrapped Scallops",
-            "description": "Vermont maple syrup",
+            "description": "Vermont maple syrup.",
             "price": "$20",
             "status": "published"
           },
           {
             "id": "p-e-i-mussels",
             "name": "P.E.I. Mussels",
-            "description": "White wine, garlic, cream, scallions.",
+            "description": "White wine, garlic, cream, and scallions.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "calamari",
             "name": "Calamari",
-            "description": "Banana peppers, hot cherry peppers, red pepper aioli.",
+            "description": "Banana peppers, hot cherry peppers, and red pepper aioli.",
             "price": "$15",
             "status": "published"
           },
           {
             "id": "crab-cakes",
             "name": "Crab Cakes",
-            "description": "Mango jalapeño tartar sauce, lemon.",
+            "description": "Mango jalapeño tartar sauce and lemon.",
             "price": "$15",
-            "status": "published"
-          },
-          {
-            "id": "escargot",
-            "name": "Escargot",
-            "description": "Garlic butter, Cabot cheddar.",
-            "price": "$17",
-            "status": "published"
-          },
-          {
-            "id": "chilled-ahi-tuna",
-            "name": "Chilled Ahi Tuna",
-            "description": "Rare; sesame crust, Asian slaw, wasabi crème.",
-            "price": "$17",
             "status": "published"
           },
           {
             "id": "shrimp-cocktail",
             "name": "Shrimp Cocktail",
-            "description": "Seven chilled shrimp, cocktail sauce, lemon.",
+            "description": "Seven chilled shrimp, cocktail sauce, and lemon.",
             "price": "$15",
             "status": "published"
           },
           {
             "id": "chicken-bites",
             "name": "Chicken Bites",
-            "description": "Buffalo or BBQ; ranch or blue cheese dipping sauce.",
+            "description": "Choice of buffalo, Richard’s BBQ, Korean BBQ, or maple mustard.",
             "price": "$15",
             "status": "published"
           },
           {
-            "id": "chicken-skewers",
-            "name": "Chicken Skewers",
-            "description": "Chilled chicken, spicy peanut sauce.",
-            "price": "$16",
+            "id": "french-onion-dip",
+            "name": "French Onion Dip",
+            "description": "House-made potato chips.",
+            "price": "$14",
             "status": "published"
           },
           {
             "id": "sweet-potato-fries",
             "name": "Sweet Potato Fries",
-            "description": "Maple mustard dipping sauce.",
+            "description": "Maple mustard.",
             "price": "$11",
             "status": "published"
           },
@@ -103,41 +89,41 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "salads",
         "title": "Salads",
-        "note": "Dressings: maple or plain balsamic vinaigrette, ranch, maple Dijon, blue cheese. Add grilled salmon $13, 4 oz lobster salad $20, chicken $9, shrimp $10, or anchovies $4.",
+        "note": "Dressings: maple or plain balsamic vinaigrette, ranch, maple Dijon, or blue cheese. Add grilled salmon $15, 4 oz lobster salad $25, chicken $9, shrimp $10, or anchovies $4.",
         "status": "published",
         "dishes": [
           {
             "id": "jeff-s-chef-salad",
             "name": "Jeff’s Chef Salad",
-            "description": "Shrimp, chicken, hard-boiled egg, Cabot cheddar, tomato, carrot, red onion, croutons, mixed greens.",
+            "description": "Shrimp, chicken, hard-boiled egg, Cabot cheddar, tomato, carrot, red onion, and croutons on mixed greens.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "b-l-t-salad",
             "name": "B.L.T. Salad",
-            "description": "Warm bacon, Cabot cheddar, roasted tomatoes, croutons, mixed greens.",
-            "price": "$15",
+            "description": "Warm bacon, Cabot cheddar, roasted tomatoes, and croutons on mixed greens.",
+            "price": "$16",
             "status": "published"
           },
           {
             "id": "caesar-salad",
             "name": "Caesar Salad",
-            "description": "Parmesan, house-made Caesar dressing, lemon, croutons, romaine.",
+            "description": "Grated Parmesan, house-made Caesar dressing, lemon, and croutons on romaine.",
             "price": "$13",
             "status": "published"
           },
           {
             "id": "garden-salad",
             "name": "Garden Salad",
-            "description": "Tomato, carrot, red onion, croutons, mixed greens.",
+            "description": "Tomato, carrot, red onion, and croutons on mixed greens.",
             "price": "$13",
             "status": "published"
           },
           {
-            "id": "greek-salad",
-            "name": "Greek Salad",
-            "description": "Tomato, cucumber, red onion, Kalamata olives, feta, romaine.",
+            "id": "harvest-salad",
+            "name": "Harvest Salad",
+            "description": "Butternut squash, red onion, tomato, craisins, and pepitas on mixed greens.",
             "price": "$17",
             "status": "published"
           }
@@ -146,162 +132,163 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "sandwiches",
         "title": "Sandwiches",
-        "note": "Choice of French fries, coleslaw, or pasta salad. Sweet potato fries +$3.",
+        "note": "Side choices: house chips, coleslaw, pasta salad, rice pilaf, or vegetable du jour. French or sweet potato fries +$3.",
         "status": "published",
         "dishes": [
           {
             "id": "jeff-s-club",
             "name": "Jeff’s Club",
-            "description": "Crab salad, turkey, bacon, lettuce, tomato, onion, mayo; three slices of bread.",
-            "price": "$18",
+            "description": "Crab salad, turkey, bacon, lettuce, tomato, onion, and mayo on three slices of bread.",
+            "price": "$19",
             "status": "published"
           },
           {
             "id": "crab-salad",
             "name": "Crab Salad",
-            "description": "Crab salad, lettuce, tomato, onion; choice of bread.",
-            "price": "$16",
+            "description": "Crab salad, lettuce, tomato, and onion on a brioche bun.",
+            "price": "$17",
             "status": "published"
           },
           {
             "id": "lobster-roll",
             "name": "Lobster Roll",
-            "description": "Maine-style; brioche top-split roll.",
-            "price": "Market price",
+            "description": "Maine-style on a brioche split-top roll.",
+            "price": "$37",
             "status": "published"
           },
           {
             "id": "blackened-chicken",
             "name": "Blackened Chicken",
-            "description": "Bacon, cheddar, lettuce, tomato, onion, red pepper aioli; brioche bun.",
+            "description": "Bacon, cheddar, lettuce, tomato, onion, and red pepper aioli on a brioche bun.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "crab-cake",
             "name": "Crab Cake",
-            "description": "Two crab cakes, lettuce, tomato, onion, mango jalapeño tartar; brioche bun.",
-            "price": "$16",
-            "status": "published"
-          },
-          {
-            "id": "reuben-panini",
-            "name": "Reuben Panini",
-            "description": "Pastrami, Swiss, sauerkraut, special sauce; rye.",
+            "description": "Two crab cakes, lettuce, tomato, onion, and mango jalapeño tartar on a brioche bun.",
             "price": "$17",
             "status": "published"
           },
           {
             "id": "turkey-panini",
             "name": "Turkey Panini",
-            "description": "McKenzie turkey, Cabot cheddar, bacon, maple mustard.",
+            "description": "McKenzie turkey, Cabot cheddar, bacon, and maple mustard.",
             "price": "$16",
             "status": "published"
           },
           {
             "id": "b-l-t",
             "name": "B.L.T.",
-            "description": "Bacon, tomato, mayo, mixed greens; toasted bread.",
+            "description": "Bacon, tomato, mayo, and mixed greens on toasted bread.",
             "price": "$16",
             "status": "published"
           },
           {
             "id": "fried-fish",
             "name": "Fried Fish",
-            "description": "Fried haddock, lettuce, tomato, onion, mango jalapeño tartar; tortilla wrap or brioche bun.",
-            "price": "$18",
-            "status": "published"
-          },
-          {
-            "id": "seafood-burger",
-            "name": "Seafood Burger",
-            "description": "Salmon, haddock, shrimp, scallops, crumbs, lettuce, tomato, onion, pickles; choice of sauce.",
-            "price": "$18",
-            "status": "published"
-          },
-          {
-            "id": "boissoneault-burger",
-            "name": "Boissoneault Burger",
-            "description": "Brioche bun, lettuce, tomato, onion, house pickles; Cabot cheddar, Boucher Blue, or Swiss. Add caramelized onion or bacon $1.50. Black bean burger or grilled chicken substitution available.",
+            "description": "Fried haddock, lettuce, tomato, onion, and mango jalapeño tartar in a tortilla wrap or brioche bun.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "chicken-wrap",
             "name": "Chicken Wrap",
-            "description": "Crispy or grilled. Buffalo or BBQ: cheddar, lettuce, tomato, onion, carrot, blue cheese or ranch. Caesar: romaine, parmesan, Caesar dressing. Gluten-free wrap +$2.",
+            "description": "Grilled or crispy chicken. Buffalo or BBQ with cheddar, lettuce, tomato, onion, and carrot; or Caesar with romaine and Parmesan. Gluten-free wrap +$2.",
             "price": "$16",
+            "status": "published"
+          },
+          {
+            "id": "boissoneault-burger",
+            "name": "Boissoneault Burger",
+            "description": "8 oz burger on brioche with lettuce, tomato, onion, and pickle; Cabot cheddar, American, or Swiss. Caramelized onion or bacon +$1.50. Substitute a black bean burger or grilled chicken.",
+            "price": "$19",
             "status": "published"
           }
         ]
       },
       {
         "id": "seafood-pasta",
-        "title": "Seafood & Pasta",
-        "note": "Seafood: choice of side. Pasta: penne or linguine; gluten-free pasta +$2.",
+        "title": "Seafood",
+        "note": "Side choices: house chips, coleslaw, pasta salad, rice pilaf, or vegetable du jour. French or sweet potato fries +$3. Sauces: red pepper aioli, lemon garlic aioli, tartar, mango jalapeño tartar, or maple mustard.",
         "status": "published",
         "dishes": [
           {
-            "id": "shrimp-scampi",
-            "name": "Shrimp Scampi",
-            "description": "White wine, lemon garlic butter.",
-            "price": "$22",
-            "status": "published"
-          },
-          {
-            "id": "blackened-chicken-alfredo",
-            "name": "Blackened Chicken Alfredo",
-            "description": "Blackened chicken, Cajun parmesan.",
-            "price": "$21",
-            "status": "published"
-          },
-          {
             "id": "baked-haddock",
             "name": "Baked Haddock",
-            "description": "Garlic butter, lemon garlic aioli.",
-            "price": "$23",
+            "description": "Garlic butter, crumbs, and lemon garlic aioli.",
+            "price": "$25",
             "status": "published"
           },
           {
             "id": "baked-stuffed-shrimp",
             "name": "Baked Stuffed Shrimp",
-            "description": "Garlic butter, crabmeat stuffing, lemon garlic aioli.",
+            "description": "Garlic butter, crabmeat stuffing, and lemon garlic aioli.",
             "price": "$24",
             "status": "published"
           },
           {
             "id": "fried-haddock",
             "name": "Fried Haddock",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$23",
+            "description": "House-made coleslaw and choice of tartar or mango jalapeño tartar.",
+            "price": "$25",
             "status": "published"
           },
           {
             "id": "fried-sea-scallops",
             "name": "Fried Sea Scallops",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$29",
+            "description": "House-made coleslaw and choice of tartar or mango jalapeño tartar.",
+            "price": "$32",
             "status": "published"
           },
           {
             "id": "fried-shrimp",
             "name": "Fried Shrimp",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$23",
+            "description": "House-made coleslaw and choice of tartar or mango jalapeño tartar.",
+            "price": "$24",
             "status": "published"
           },
           {
             "id": "grilled-or-blackened-salmon",
             "name": "Grilled or Blackened Salmon",
-            "description": "Faroe Island salmon. Choice of red pepper aioli, lemon garlic aioli, or mango jalapeño tartar sauce.",
+            "description": "Faroe Island salmon with choice of sauce.",
             "price": "$24",
             "status": "published"
           },
           {
             "id": "grilled-or-blackened-ahi-tuna",
             "name": "Grilled or Blackened Ahi Tuna",
-            "description": "Choice of red pepper aioli, lemon garlic aioli, or mango jalapeño tartar sauce.",
-            "price": "$24",
+            "description": "Cooked to your preferred temperature, with choice of sauce.",
+            "price": "$25",
+            "status": "published"
+          },
+          {
+            "id": "seafood-stew",
+            "name": "Seafood Stew",
+            "description": "Scallops, shrimp, salmon, and mussels; Cajun or bouillabaisse. No sides.",
+            "price": "$30",
+            "status": "published"
+          }
+        ]
+      },
+      {
+        "id": "pasta",
+        "title": "Pasta",
+        "note": "Choice of penne or linguine. Gluten-free pasta +$3.",
+        "status": "published",
+        "dishes": [
+          {
+            "id": "shrimp-scampi",
+            "name": "Shrimp Scampi",
+            "description": "White wine and lemon garlic butter.",
+            "price": "$22",
+            "status": "published"
+          },
+          {
+            "id": "blackened-chicken-alfredo",
+            "name": "Blackened Chicken Alfredo",
+            "description": "Blackened chicken and Cajun Parmesan sauce.",
+            "price": "$21",
             "status": "published"
           }
         ]
@@ -335,70 +322,56 @@ export const IMPORTED_MENUS: MenuItem[] = [
           {
             "id": "bacon-wrapped-scallops",
             "name": "Bacon Wrapped Scallops",
-            "description": "Vermont maple syrup",
+            "description": "Vermont maple syrup.",
             "price": "$20",
             "status": "published"
           },
           {
             "id": "p-e-i-mussels",
             "name": "P.E.I. Mussels",
-            "description": "White wine, garlic, cream, scallions.",
+            "description": "White wine, garlic, cream, and scallions.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "calamari",
             "name": "Calamari",
-            "description": "Banana peppers, hot cherry peppers, red pepper aioli.",
+            "description": "Banana peppers, hot cherry peppers, and red pepper aioli.",
             "price": "$15",
             "status": "published"
           },
           {
             "id": "crab-cakes",
             "name": "Crab Cakes",
-            "description": "Mango jalapeño tartar sauce, lemon.",
+            "description": "Mango jalapeño tartar sauce and lemon.",
             "price": "$15",
-            "status": "published"
-          },
-          {
-            "id": "escargot",
-            "name": "Escargot",
-            "description": "Garlic butter, Cabot cheddar.",
-            "price": "$17",
-            "status": "published"
-          },
-          {
-            "id": "chilled-ahi-tuna",
-            "name": "Chilled Ahi Tuna",
-            "description": "Rare; sesame crust, Asian slaw, wasabi crème.",
-            "price": "$17",
             "status": "published"
           },
           {
             "id": "shrimp-cocktail",
             "name": "Shrimp Cocktail",
-            "description": "Seven chilled shrimp, cocktail sauce, lemon.",
+            "description": "Seven chilled shrimp, cocktail sauce, and lemon.",
             "price": "$15",
             "status": "published"
           },
           {
             "id": "chicken-bites",
             "name": "Chicken Bites",
-            "description": "Buffalo or BBQ; ranch or blue cheese dipping sauce.",
+            "description": "Choice of buffalo, Richard’s BBQ, Korean BBQ, or maple mustard.",
             "price": "$15",
             "status": "published"
           },
           {
-            "id": "chicken-skewers",
-            "name": "Chicken Skewers",
-            "description": "Chilled chicken, spicy peanut sauce.",
-            "price": "$16",
+            "id": "french-onion-dip",
+            "name": "French Onion Dip",
+            "description": "House-made potato chips.",
+            "price": "$14",
             "status": "published"
           },
           {
             "id": "sweet-potato-fries",
             "name": "Sweet Potato Fries",
-            "description": "Maple mustard dipping sauce.",
+            "description": "Maple mustard.",
             "price": "$11",
             "status": "published"
           },
@@ -414,41 +387,41 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "salads",
         "title": "Salads",
-        "note": "Dressings: maple or plain balsamic vinaigrette, ranch, maple Dijon, blue cheese. Add grilled salmon $13, 4 oz lobster salad $20, chicken $9, shrimp $10, or anchovies $4.",
+        "note": "Dressings: maple or plain balsamic vinaigrette, ranch, maple Dijon, or blue cheese. Add grilled salmon $15, 4 oz lobster salad $25, chicken $9, shrimp $10, or anchovies $4.",
         "status": "published",
         "dishes": [
           {
             "id": "jeff-s-chef-salad",
             "name": "Jeff’s Chef Salad",
-            "description": "Shrimp, chicken, hard-boiled egg, Cabot cheddar, tomato, carrot, red onion, croutons, mixed greens.",
+            "description": "Shrimp, chicken, hard-boiled egg, Cabot cheddar, tomato, carrot, red onion, and croutons on mixed greens.",
             "price": "$18",
             "status": "published"
           },
           {
             "id": "b-l-t-salad",
             "name": "B.L.T. Salad",
-            "description": "Warm bacon, Cabot cheddar, roasted tomatoes, croutons, mixed greens.",
+            "description": "Warm bacon, Cabot cheddar, roasted tomatoes, and croutons on mixed greens.",
             "price": "$16",
             "status": "published"
           },
           {
             "id": "caesar-salad",
             "name": "Caesar Salad",
-            "description": "Parmesan, house-made Caesar dressing, lemon, croutons, romaine.",
+            "description": "Grated Parmesan, house-made Caesar dressing, lemon, and croutons on romaine.",
             "price": "$13",
             "status": "published"
           },
           {
             "id": "garden-salad",
             "name": "Garden Salad",
-            "description": "Tomato, carrot, red onion, croutons, mixed greens.",
+            "description": "Tomato, carrot, red onion, and croutons on mixed greens.",
             "price": "$13",
             "status": "published"
           },
           {
-            "id": "greek-salad",
-            "name": "Greek Salad",
-            "description": "Tomato, cucumber, red onion, Kalamata olives, feta, romaine.",
+            "id": "harvest-salad",
+            "name": "Harvest Salad",
+            "description": "Butternut squash, red onion, tomato, craisins, and pepitas on mixed greens.",
             "price": "$17",
             "status": "published"
           }
@@ -457,77 +430,70 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "sea",
         "title": "Sea",
-        "note": "Add a garden or Caesar salad for $2. Served with vegetable du jour and choice of French fries, garlic mashed potato, baked potato, or rice pilaf. Sweet potato fries +$3.",
+        "note": "Served with vegetable du jour and choice of side. Add a garden or Caesar salad for $3. Sides: garlic mashed potato, rice pilaf, baked potato, French fries, sweet potato fries (+$3), or vegetables du jour. Sauces: roasted red pepper aioli, lemon garlic aioli, maple mustard, tartar, mango jalapeño tartar, or Korean BBQ.",
         "status": "published",
         "dishes": [
           {
             "id": "pecan-crusted-salmon",
             "name": "Pecan Crusted Salmon",
-            "description": "Faroe Island salmon, maple mustard sauce.",
-            "price": "$28",
+            "description": "Faroe Island salmon, pecan crust, and maple mustard.",
+            "price": "$29",
             "status": "published"
           },
           {
             "id": "baked-stuffed-shrimp",
             "name": "Baked Stuffed Shrimp",
-            "description": "Crabmeat stuffing, lemon garlic aioli.",
+            "description": "Crabmeat stuffing and lemon garlic aioli.",
             "price": "$26",
             "status": "published"
           },
           {
             "id": "baked-stuffed-haddock",
             "name": "Baked Stuffed Haddock",
-            "description": "Seasoned crumbs, crabmeat stuffing, lemon garlic aioli.",
-            "price": "$28",
+            "description": "Crumbs, crabmeat stuffing, and lemon garlic aioli.",
+            "price": "$29",
             "status": "published"
           },
           {
             "id": "baked-sea-scallops",
             "name": "Baked Sea Scallops",
-            "description": "Seasoned crumbs, lemon garlic aioli.",
-            "price": "$30",
+            "description": "Seasoned crumbs and lemon garlic aioli.",
+            "price": "$32",
             "status": "published"
           },
           {
             "id": "lobster-roll",
             "name": "Lobster Roll",
-            "description": "Maine-style; brioche top-split roll.",
-            "price": "Market price",
+            "description": "Maine-style on a brioche split-top roll.",
+            "price": "$37",
             "status": "published"
           },
           {
-            "id": "fried-haddock",
-            "name": "Fried Haddock",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$27",
-            "status": "published"
-          },
-          {
-            "id": "fried-sea-scallops",
-            "name": "Fried Sea Scallops",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$30",
-            "status": "published"
-          },
-          {
-            "id": "fried-shrimp",
-            "name": "Fried Shrimp",
-            "description": "House-made coleslaw; tartar or mango jalapeño tartar.",
-            "price": "$25",
+            "id": "korean-bbq-ahi-tuna",
+            "name": "Korean BBQ Ahi Tuna",
+            "description": "House-made Korean BBQ and sesame slaw.",
+            "price": "$28",
             "status": "published"
           },
           {
             "id": "grilled-or-blackened-salmon",
             "name": "Grilled or Blackened Salmon",
-            "description": "Faroe Island salmon. Choice of red pepper aioli, lemon garlic aioli, or mango jalapeño tartar sauce.",
+            "description": "Faroe Island salmon with choice of sauce.",
             "price": "$26",
             "status": "published"
           },
           {
             "id": "grilled-or-blackened-ahi-tuna",
             "name": "Grilled or Blackened Ahi Tuna",
-            "description": "Choice of red pepper aioli, lemon garlic aioli, or mango jalapeño tartar sauce.",
+            "description": "Cooked to your preferred temperature, with choice of sauce.",
             "price": "$27",
+            "status": "published"
+          },
+          {
+            "id": "seafood-stew",
+            "name": "Seafood Stew",
+            "description": "Scallops, shrimp, salmon, and mussels; Cajun or bouillabaisse. No sides.",
+            "price": "$34",
             "status": "published"
           }
         ]
@@ -535,28 +501,64 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "land",
         "title": "Land",
-        "note": "Add a garden or Caesar salad for $2. Served with vegetable du jour and choice of French fries, garlic mashed potato, baked potato, or rice pilaf. Sweet potato fries +$3.",
+        "note": "Served with vegetable du jour and choice of side. Add a garden or Caesar salad for $3. Sides: garlic mashed potato, rice pilaf, baked potato, French fries, sweet potato fries (+$3), or vegetables du jour.",
         "status": "published",
         "dishes": [
           {
             "id": "ny-strip-steak",
             "name": "NY Strip Steak",
-            "description": "10 oz strip, bacon jam, crispy onions.",
-            "price": "$32",
+            "description": "10 oz strip, bacon jam, and crispy onions.",
+            "price": "$38",
             "status": "published"
           },
           {
             "id": "filet-mignon",
             "name": "Filet Mignon",
-            "description": "8 oz filet, bordelaise sauce.",
-            "price": "$39",
+            "description": "8 oz filet and bordelaise sauce.",
+            "price": "$43",
+            "status": "published"
+          },
+          {
+            "id": "the-gladstone",
+            "name": "The Gladstone",
+            "description": "Chicken breast, apple, bacon, and cheddar stuffing, and maple mustard.",
+            "price": "$31",
             "status": "published"
           },
           {
             "id": "boissoneault-burger",
             "name": "Boissoneault Burger",
-            "description": "Brioche bun, lettuce, tomato, onion, house pickles; Cabot cheddar, Boucher Blue, or Swiss. Add caramelized onion or bacon $1.50. Black bean burger or grilled chicken substitution available.",
-            "price": "$18",
+            "description": "8 oz burger on brioche with lettuce, tomato, onion, and pickle; Cabot cheddar, American, or Swiss. Caramelized onion or bacon +$1.50. Substitute a black bean burger or grilled chicken. Served with choice of side.",
+            "price": "$19",
+            "status": "published"
+          }
+        ]
+      },
+      {
+        "id": "fryer",
+        "title": "From the Fryer",
+        "note": "",
+        "status": "published",
+        "dishes": [
+          {
+            "id": "fried-haddock",
+            "name": "Fried Haddock",
+            "description": "House-made coleslaw, choice of side, and tartar or mango jalapeño tartar.",
+            "price": "$29",
+            "status": "published"
+          },
+          {
+            "id": "fried-sea-scallops",
+            "name": "Fried Sea Scallops",
+            "description": "House-made coleslaw, choice of side, and tartar or mango jalapeño tartar.",
+            "price": "$34",
+            "status": "published"
+          },
+          {
+            "id": "fried-shrimp",
+            "name": "Fried Shrimp",
+            "description": "House-made coleslaw, choice of side, and tartar or mango jalapeño tartar.",
+            "price": "$26",
             "status": "published"
           }
         ]
@@ -564,56 +566,49 @@ export const IMPORTED_MENUS: MenuItem[] = [
       {
         "id": "pastas",
         "title": "Pastas",
-        "note": "Choice of linguine or penne. Gluten-free pasta +$2. Add a garden or Caesar salad for $2.",
+        "note": "Choice of penne or linguine. Gluten-free pasta +$2.",
         "status": "published",
         "dishes": [
           {
             "id": "lobster-linguine",
             "name": "Lobster Linguine",
-            "description": "Lobster, scallops, shrimp, basil, lemon garlic butter.",
-            "price": "$34",
+            "description": "Lobster, scallops, shrimp, basil, and lemon garlic butter.",
+            "price": "$36",
             "status": "published"
           },
           {
             "id": "seafood-sage-alfredo",
             "name": "Seafood Sage Alfredo",
-            "description": "Lobster, scallops, shrimp, sage, creamy parmesan.",
-            "price": "$34",
-            "status": "published"
-          },
-          {
-            "id": "salmon-pesto",
-            "name": "Salmon Pesto",
-            "description": "Faroe Island salmon, vegetables, creamy pesto.",
-            "price": "$28",
+            "description": "Lobster, scallops, shrimp, sage, and creamy Parmesan sauce.",
+            "price": "$36",
             "status": "published"
           },
           {
             "id": "beef-tenderloin",
             "name": "Beef Tenderloin",
-            "description": "Beef tips, bacon, cracked pepper, creamy parmesan.",
-            "price": "$31",
+            "description": "Beef tips, bacon, cracked pepper, and creamy Parmesan sauce.",
+            "price": "$34",
             "status": "published"
           },
           {
             "id": "shrimp-scampi",
             "name": "Shrimp Scampi",
-            "description": "White wine, lemon garlic butter.",
+            "description": "White wine and lemon garlic butter.",
             "price": "$26",
             "status": "published"
           },
           {
             "id": "blackened-chicken-alfredo",
             "name": "Blackened Chicken Alfredo",
-            "description": "Blackened chicken, Cajun parmesan.",
+            "description": "Blackened chicken and Cajun Parmesan sauce.",
             "price": "$25",
             "status": "published"
           },
           {
-            "id": "5-spice-ahi-tuna",
-            "name": "5 Spice Ahi Tuna",
-            "description": "Peanut noodles, scallion, bell pepper, hoisin, sriracha.",
-            "price": "$29",
+            "id": "lobster-mac-cheese",
+            "name": "Lobster Mac & Cheese",
+            "description": "Lobster, penne, and bread crumbs.",
+            "price": "$40",
             "status": "published"
           }
         ]
@@ -629,7 +624,7 @@ export const IMPORTED_MENUS: MenuItem[] = [
   {
     "id": "dessert",
     "title": "Dessert",
-    "blurb": "Desserts from the dinner menu.",
+    "blurb": "Please ask about today’s dessert selection.",
     "sections": [
       {
         "id": "desserts",

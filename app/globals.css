@@ -600,7 +600,6 @@ body[data-announce='on'] .page-intro { padding-top: calc(clamp(10rem, 15vw, 14re
 .menu-dish p { margin: .65rem 0 0; color: #48545a; font-size: .84rem; line-height: 1.65; }
 .interactive-menu-photo { position: sticky; top: 8rem; margin: 0; }
 .interactive-menu-photo img { height: 27rem; object-fit: cover; }
-.interactive-menu-photo figcaption { margin-top: .8rem; color: #56616a; font-size: .72rem; }
 .menu-service-note { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: #56616a; font-size: .73rem; line-height: 1.8; }
 .menu-empty { padding: 2rem 0; }
 .menu-empty button { color: var(--ink); border: 0; border-bottom: 1px solid currentColor; background: transparent; cursor: pointer; }
@@ -621,3 +620,9 @@ body[data-announce='on'] .page-intro { padding-top: calc(clamp(10rem, 15vw, 14re
   .dish-title h4 { font-size: 1.3rem; }
   .dish-price { overflow-wrap: anywhere; max-width: 7.5rem; }
 }
+
+.print-menu { margin: 0 0 1.25rem; }
+.print-menu summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.print-menu .text-link { display: inline-block; margin-block: .75rem; }
+.print-menu-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .75rem; }
+.print-menu-pages img { display: block; width: 100%; height: auto; }
