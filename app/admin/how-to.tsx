@@ -34,7 +34,7 @@ export default function HowTo() {
 
         <details>
           <summary>Where do party inquiries go?</summary>
-          <p>Open <strong>Party inquiries</strong> to read requests from the Room for Parties page. Contact the guest by email or phone to arrange the event. Requests are not automatically confirmed, and email notifications are not sent.</p>
+          <p>Open <strong>Party inquiries</strong> to read requests from the Events & Catering page. Contact the guest by email or phone to arrange the event. Requests are not automatically confirmed, and email notifications are not sent.</p>
         </details>
 
         <details>

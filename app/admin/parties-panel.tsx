@@ -1,7 +1,7 @@
 import type { PartyInquiry } from '../lib/party-inquiries';
 
 export default function PartiesPanel({ inquiries, unreadable }: { inquiries: PartyInquiry[]; unreadable: number }) {
-  return <><header><h2>Party inquiries</h2><p>Requests from the Room for Parties page. Contact the guest to arrange availability, space, and menus. A request is not a confirmed booking.</p></header>
+  return <><header><h2>Party inquiries</h2><p>Requests from the Events & Catering page. Contact the guest to arrange availability, space, and menus. A request is not a confirmed booking.</p></header>
     {unreadable > 0 ? <div className="admin-banner">{unreadable} inquiries could not be opened. Restore the original PARTY_INQUIRY_SECRET on the hosting project to read them.</div> : null}
     {inquiries.length === 0 ? <div className="admin-empty">No readable party inquiries yet.</div> : inquiries.map(inquiry => <article className="admin-card" key={inquiry.id}>
       <h3>{inquiry.occasion || 'Party inquiry'} · {inquiry.guests} guests</h3>

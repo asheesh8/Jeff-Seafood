@@ -2,14 +2,12 @@
 
 ## Restaurant menus
 
-Imported October 26, 2026 from the restaurant’s [official menu page](https://jeffsseafoodvt.com/menus):
+Refreshed December 1, 2026 from the restaurant’s [official menu page](https://jeffsseafoodvt.com/menus):
 
-- [2026 lunch PDF](https://img1.wsimg.com/blobby/go/9fce0492-4571-4b54-a942-fd21038d4e9f/JeffsMenu_2026lunch.pdf): two pages; 38 dishes across Starters, Salads, Sandwiches, and Seafood & Pasta.
-- [2026 dinner PDF](https://img1.wsimg.com/blobby/go/9fce0492-4571-4b54-a942-fd21038d4e9f/JeffsMenu_2026dinner.pdf): three pages; 37 dishes across Starters, Salads, Sea, Land, and Pastas, plus six desserts presented as the Dessert tab.
+- [Fall lunch PDF](https://img1.wsimg.com/blobby/go/9fce0492-4571-4b54-a942-fd21038d4e9f/JeffsMenu_2026FallLunch.pdf): two pages, 35 dishes.
+- [Fall dinner PDF](https://img1.wsimg.com/blobby/go/9fce0492-4571-4b54-a942-fd21038d4e9f/JeffsMenu_2026Fall.pdf): three pages, 37 dishes.
 
-The PDFs were downloaded, rendered, and visually checked because their embedded text encoding is garbled. Names, prices, portion options, accompaniments, and service notices were transcribed; ingredient descriptions were normalized for readability. Lunch/dinner price differences and market prices are preserved. No drinks, wine, or kids’ menu data appeared on that page, so placeholder categories were removed.
-
-The initial data lives in `app/lib/menu-data.ts`. Admin edits are stored independently and override these starting values. There is no automatic synchronization that could overwrite staff changes.
+The menu tabs show page images rendered from those PDFs and offer the original PDFs. Searchable lunch and dinner defaults come from the same PDFs. The PDFs don’t list desserts, so the existing dessert tab is retained with an availability note. Existing saved admin menu records still take precedence; check those in the admin before release rather than overwriting staff changes.
 
 ## Restaurant photos
 
@@ -18,9 +16,9 @@ Photos supplied in [Jeff's Seafood Photos](https://drive.google.com/drive/folder
 | Website asset | Drive original | Use |
 | --- | --- | --- |
 | `public/media/main-bar.webp` | `IMG_20210531_224056815.jpg` | Illuminated main bar, home hero |
-| `public/media/seafood.webp` | `20261001_125000~2.jpg` | Home menu section |
+| `public/media/lobster-roll.webp` | Client-shared lobster roll and fries photograph | Home menu section |
 | `public/media/restaurant-exterior.webp` | `Menu (34).jpg` | Our Story |
-| `public/media/party-platter.webp` | `20250730_115714~2.jpg` | Room for Parties |
+| `public/media/party-platter.webp` | `20250730_115714~2.jpg` | Events & Catering |
 | `public/media/kitchen.webp` | `Menu (18).jpg` | Jobs |
 
 The original Jeff-and-truck photograph is omitted at the user's request because it has not been supplied.
