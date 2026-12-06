@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 import { deleteJobAction, saveJobAction, seedJobsAction, type ActionState } from './actions';
 import type { JobItem } from '../lib/defaults';
-import { Note, SubmitButton } from './widgets';
+import { Note, SaveBar, SubmitButton } from './widgets';
 
 export default function JobsPanel({ jobs }: { jobs: JobItem[] }) {
   const [editing, setEditing] = useState<JobItem | 'new' | null>(null);
@@ -17,7 +17,7 @@ export default function JobsPanel({ jobs }: { jobs: JobItem[] }) {
   return (
     <>
       <header>
-        <h2>Jobs</h2>
+        <h2>Job openings</h2>
         <p>
           The openings listed on the Jobs page. Hide a position when it is filled instead of deleting
           it, and it is ready to switch back on next time.
@@ -63,7 +63,7 @@ export default function JobsPanel({ jobs }: { jobs: JobItem[] }) {
                 <p>{job.schedule || 'No schedule listed.'}</p>
               </div>
               <div className="admin-item-tools">
-                <button type="button" className="admin-button admin-button-quiet admin-button-tiny" onClick={() => setEditing(job)}>
+                <button type="button" className="admin-button" onClick={() => setEditing(job)}>
                   Edit
                 </button>
                 <form
@@ -115,7 +115,7 @@ function JobForm({
             name="schedule"
             type="text"
             defaultValue={job?.schedule ?? ''}
-            placeholder="AM &amp; PM shifts · Full-time or part-time"
+            placeholder="AM & PM shifts · Full-time or part-time"
           />
         </div>
         <div className="admin-field">
@@ -158,13 +158,11 @@ function JobForm({
         </select>
       </div>
 
-      <div className="admin-actions">
-        <SubmitButton>{job ? 'Save position' : 'Add position'}</SubmitButton>
+      <SaveBar state={state} changed={false} label={job ? 'Save position' : 'Add position'}>
         <button type="button" className="admin-button admin-button-quiet" onClick={onClose}>
-          Cancel
+          Back to all positions
         </button>
-        <Note state={state} />
-      </div>
+      </SaveBar>
     </form>
   );
 }

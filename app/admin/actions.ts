@@ -4,11 +4,20 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { logIn, logOut, requireSignedIn } from '../lib/auth';
 import { putFile, updateStore } from '../lib/store';
-import { CONTENT_GROUPS, DEFAULT_JOBS, DEFAULT_MENUS, type JobItem, type MenuItem } from '../lib/defaults';
+import {
+  CONTENT_GROUPS,
+  DEFAULT_JOBS,
+  DEFAULT_MENUS,
+  type Dish,
+  type JobItem,
+  type MenuItem,
+} from '../lib/defaults';
 
-export type ActionState = { ok?: string; error?: string };
+export type ActionState = { ok?: string; error?: string; /** Set when a new item was created. */ id?: string };
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+// Vercel refuses requests over 4.5 MB. Photos are shrunk in the browser first,
+// so in practice only a large PDF gets near this.
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -42,7 +51,7 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
     error:
       result.reason === 'unconfigured'
         ? 'No admin password is set on the server yet. See the setup notes in the handover document.'
-        : 'That password is not right.',
+        : 'That password is not right. Please check it and try again. (Capital letters matter.)',
   };
 }
 
@@ -56,7 +65,9 @@ export async function signOutAction() {
 /** Stores a file under a content-addressed key and returns the URL to link to. */
 async function storeUpload(file: File, folder: string): Promise<string> {
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is 10 MB.`);
+    throw new Error(
+      `That file is ${(file.size / 1024 / 1024).toFixed(1)} MB, which is too big. The limit is 4 MB. For a PDF, try saving it again at a smaller size, or take a photo of the menu instead.`,
+    );
   }
 
   const extension = EXTENSIONS[file.type];
@@ -99,6 +110,7 @@ export async function saveContentAction(
 
       if (field.type === 'image') {
         const file = uploadedFile(formData, `${field.key}__file`);
+        if (field.altKey) updates[field.altKey] = String(formData.get(field.altKey) ?? '').trim();
         if (file) {
           updates[field.key] = await storeUpload(file, 'photos');
           continue;
@@ -118,7 +130,7 @@ export async function saveContentAction(
   if (!result.ok) return { error: result.error };
 
   refresh();
-  return { ok: 'Saved. Refresh the site to see the change.' };
+  return { ok: 'Saved! Your website now shows this.' };
 }
 
 export async function resetGroupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -131,7 +143,10 @@ export async function resetGroupAction(_prev: ActionState, formData: FormData): 
   const result = await updateStore((current) => {
     // Dropping the saved keys lets the built-in defaults show through again.
     const content = { ...current.content };
-    for (const field of group.fields) delete content[field.key];
+    for (const field of group.fields) {
+      delete content[field.key];
+      if (field.altKey) delete content[field.altKey];
+    }
     return { ...current, content };
   });
   if (!result.ok) return { error: result.error };
@@ -176,6 +191,9 @@ export async function saveMenuAction(_prev: ActionState, formData: FormData): Pr
   const blurb = String(formData.get('blurb') ?? '').trim();
   const linkUrl = String(formData.get('link_url') ?? '').trim() || null;
   const status: MenuItem['status'] = formData.get('status') === 'draft' ? 'draft' : 'published';
+  const footnote = String(formData.get('footnote') ?? '').trim();
+  const dishes = parseDishes(formData.get('dishes'));
+  const removeFile = formData.get('remove_file') === 'yes';
 
   let fileUrl: string | null = null;
   let fileType: string | null = null;
@@ -190,6 +208,7 @@ export async function saveMenuAction(_prev: ActionState, formData: FormData): Pr
     return { error: error instanceof Error ? error.message : 'That upload did not work.' };
   }
 
+  let createdId: string | undefined;
   const result = await updateStore((current) => {
     if (existingId) {
       const menus = current.menus.map((menu) =>
@@ -200,19 +219,24 @@ export async function saveMenuAction(_prev: ActionState, formData: FormData): Pr
               blurb,
               linkUrl,
               status,
+              dishes,
+              footnote,
               // Keep the current file when the owner edits without re-uploading.
-              fileUrl: fileUrl ?? menu.fileUrl,
-              fileType: fileUrl ? fileType : menu.fileType,
+              fileUrl: fileUrl ?? (removeFile ? null : menu.fileUrl),
+              fileType: fileUrl ? fileType : removeFile ? null : menu.fileType,
             }
           : menu,
       );
       return { ...current, menus };
     }
 
+    createdId = uniqueId(current.menus.map((item) => item.id), slugify(title));
     const menu: MenuItem = {
-      id: uniqueId(current.menus.map((item) => item.id), slugify(title)),
+      id: createdId,
       title,
       blurb,
+      dishes,
+      footnote,
       fileUrl,
       fileType,
       linkUrl,
@@ -224,7 +248,31 @@ export async function saveMenuAction(_prev: ActionState, formData: FormData): Pr
   if (!result.ok) return { error: result.error };
 
   refresh();
-  return { ok: existingId ? `“${title}” updated.` : `“${title}” added.` };
+  return { ok: existingId ? `Saved! “${title}” is updated on your website.` : `Saved! “${title}” is now on your website.`, id: createdId };
+}
+
+/** Reads the dish list the menu editor sends as JSON, dropping empty rows. */
+function parseDishes(raw: FormDataEntryValue | null): Dish[] {
+  if (typeof raw !== 'string' || !raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((row): Dish => {
+        const item = (row ?? {}) as Record<string, unknown>;
+        const text = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, 600) : '');
+        return {
+          kind: item.kind === 'heading' ? 'heading' : 'dish',
+          name: text(item.name),
+          description: text(item.description),
+          price: text(item.price),
+        };
+      })
+      .filter((dish) => dish.name || dish.description || dish.price)
+      .slice(0, 300);
+  } catch {
+    return [];
+  }
 }
 
 export async function deleteMenuAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -321,7 +369,7 @@ export async function saveJobAction(_prev: ActionState, formData: FormData): Pro
   if (!result.ok) return { error: result.error };
 
   refresh();
-  return { ok: existingId ? `“${title}” updated.` : `“${title}” added.` };
+  return { ok: existingId ? `Saved! “${title}” is updated on your website.` : `Saved! “${title}” is now on your website.` };
 }
 
 export async function deleteJobAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -5,11 +5,14 @@ import { telHref } from '../lib/content';
 export default function SiteHeader({
   content,
   isJobs = false,
+  away = false,
 }: {
   content: Content;
   isJobs?: boolean;
+  /** True on any page other than the home page, so section links go back home. */
+  away?: boolean;
 }) {
-  const home = isJobs ? '/' : '';
+  const home = isJobs || away ? '/' : '';
   const phone = telHref(content);
   const name = content['site.name'];
 

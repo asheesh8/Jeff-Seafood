@@ -1,6 +1,6 @@
 # Jeff's Seafood
 
-Website for Jeff's Seafood in Saint Albans, Vermont — menus, announcements and a jobs page with an application form — plus a password-protected `/admin` panel where the restaurant edits its own wording, menus and job postings.
+Website for Jeff's Seafood in Saint Albans, Vermont — menus, announcements and a jobs page with an application form — plus a password-protected `/admin` editor, built for a non-technical owner, where the restaurant edits every piece of wording, every photo, its menus with dish prices, hours and job postings.
 
 **Live:** https://jeff-seafood-nine.vercel.app
 
@@ -17,7 +17,8 @@ Website for Jeff's Seafood in Saint Albans, Vermont — menus, announcements and
 
 ```
 app/page.tsx, app/jobs/      Public pages
-app/admin/                   Admin panel (sign-in, content, menus, jobs)
+app/admin/                   Admin editor (sign-in, dashboard, content, menus & prices, jobs)
+app/menus/[id]/              Public page for a menu with typed dishes and prices
 app/lib/content.tsx          Reads content with defaults filled in
 app/lib/store/               Storage drivers (Vercel Blob, R2, local disk)
 app/uploads/[...key]/        Serves uploaded files for hosts without public URLs

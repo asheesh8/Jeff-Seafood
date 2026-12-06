@@ -1,5 +1,6 @@
 import { readStore } from './store';
 import {
+  CONTENT_GROUPS,
   DEFAULT_CONTENT,
   DEFAULT_JOBS,
   DEFAULT_MENUS,
@@ -8,6 +9,11 @@ import {
 } from './defaults';
 
 export type Content = Record<string, string>;
+
+/** Fields where a saved empty value means "hide it" rather than "use the original". */
+const OPTIONAL_KEYS = new Set(
+  CONTENT_GROUPS.flatMap((group) => group.fields.filter((field) => field.optional).map((field) => field.key)),
+);
 
 /**
  * Defaults with any saved overrides layered on top. A blank saved value falls
@@ -21,7 +27,7 @@ export async function loadContent(): Promise<Content> {
   for (const [key, value] of Object.entries(content)) {
     // Toggles are meaningful when saved as "false"; empty text is not, and
     // falls back to the default so clearing a field restores the original copy.
-    if (value !== '' || !(key in DEFAULT_CONTENT)) merged[key] = value;
+    if (value !== '' || !(key in DEFAULT_CONTENT) || OPTIONAL_KEYS.has(key)) merged[key] = value;
   }
   return merged;
 }
@@ -75,14 +81,24 @@ export function withBreaks(value: string | undefined): React.ReactNode[] {
   );
 }
 
+/** Splits `"a | b | c"` lines into arrays of trimmed cells. */
+export function toRows(value: string | undefined): string[][] {
+  return toLines(value).map((line) => line.split('|').map((cell) => cell.trim()));
+}
+
+/** Builds a dialable number from however the phone number is written. */
 export function telHref(content: Content): string {
-  return `tel:${content['site.phone_dial']}`;
+  const digits = (content['site.phone_display'] ?? '').replace(/[^0-9]/g, '');
+  if (digits.length === 10) return `tel:+1${digits}`;
+  if (digits.length === 11 && digits.startsWith('1')) return `tel:+${digits}`;
+  return `tel:${digits}`;
 }
 
 /** Where a menu row points: its uploaded file, its own link, or the shared menus page. */
 export function menuHref(menu: MenuItem, content: Content): string | null {
   // fileUrl is absolute where the host serves blobs itself, and a /uploads/…
   // path where the file comes back through this app.
+  if (menu.dishes?.length) return `/menus/${menu.id}`;
   if (menu.fileUrl) return menu.fileUrl;
   if (menu.linkUrl) return menu.linkUrl;
   return content['site.menus_url'] || null;

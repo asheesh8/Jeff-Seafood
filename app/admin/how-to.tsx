@@ -2,74 +2,82 @@ export default function HowTo() {
   return (
     <>
       <header>
-        <h2>How this works</h2>
-        <p>A short guide to the panel. Nothing here changes the site.</p>
+        <h2>Help</h2>
+        <p>How this editor works. Nothing on this page changes your website.</p>
       </header>
 
       <div className="admin-card">
         <div className="admin-flow">
           <div>
-            <strong>1. You edit here</strong>
-            <span>/admin — this panel</span>
+            <strong>1. Pick a box</strong>
+            <span>on the Start here screen</span>
           </div>
           <div className="admin-flow-arrow" aria-hidden="true">→</div>
           <div>
-            <strong>2. It saves</strong>
-            <span>Straight to the site’s database</span>
+            <strong>2. Type your change</strong>
+            <span>or choose a new photo</span>
           </div>
           <div className="admin-flow-arrow" aria-hidden="true">→</div>
           <div>
-            <strong>3. It’s live</strong>
-            <span>On the next page load</span>
+            <strong>3. Press the green Save</strong>
+            <span>it is on the website right away</span>
           </div>
         </div>
         <p className="admin-note admin-note-ok">
-          Changes are instant. Save here, refresh the website, and it is there — nobody has to
-          redeploy anything.
+          You cannot break the website from here. Every section has a button at the bottom that puts
+          it back to the original wording.
         </p>
       </div>
 
       <div className="admin-card">
-        <h3>The four things you can change</h3>
+        <h3>Common jobs</h3>
 
         <details>
-          <summary>We’re closed Thursday for a private event — how do I say so?</summary>
+          <summary>We are closed for a holiday. How do I tell people?</summary>
           <p>
-            Open <strong>Announcement bar</strong>, tick “Show the bar”, write the message, and save.
-            A coral strip appears across the top of every page. Untick the box when it no longer
-            applies.
+            Press <strong>Notice at the top</strong>. Tick “Show the notice on the website”, type
+            your message, and press the green <strong>Save changes</strong> button. Untick the box
+            and save again when the notice no longer applies.
           </p>
         </details>
 
         <details>
-          <summary>How do I put a new menu up?</summary>
+          <summary>How do I change a price or add a dish?</summary>
           <p>
-            Open <strong>Menus</strong> → <strong>Add a menu</strong>. Give it a name, a one-line
-            description, and attach a photo or PDF of the menu (up to 10 MB). Visitors tap the row on
-            the home page and the file opens.
+            Press <strong>Menus &amp; prices</strong>, then <strong>Edit</strong> next to the menu.
+            Change the price in its box, or press <strong>Add a dish</strong> at the bottom of the
+            list. Press the green <strong>Save this menu</strong> button when you are done.
           </p>
           <p>
-            To replace an existing menu, click <strong>Edit</strong> on it and attach the new file.
-            Leaving the file box empty keeps the one that is already there. Use the arrows to change
-            the order they appear in.
-          </p>
-        </details>
-
-        <details>
-          <summary>Our hours changed for the season.</summary>
-          <p>
-            <strong>Hours &amp; visiting</strong> holds the opening hours, the closed days, and the
-            address. Changing them here updates the Visit section and the hours shown in the corner
-            of the opening photo at the same time.
+            Use <strong>Add a heading</strong> to split a menu into parts like “Appetizers” and
+            “Entrées”. The ▲ and ▼ buttons move a dish up or down.
           </p>
         </details>
 
         <details>
-          <summary>A position is filled.</summary>
+          <summary>How do I change a photo?</summary>
           <p>
-            Open <strong>Jobs</strong> → <strong>Edit</strong> → set “Show on the site” to{' '}
-            <em>No — the position is filled</em>. It disappears from the Jobs page but stays here,
-            ready to switch back on. If no positions are showing, the page tells visitors to call.
+            Open the section with the photo (for example <strong>Top of the home page</strong>),
+            press <strong>Choose a new photo</strong>, and pick one from your computer or phone.
+            You will see the new photo straight away. Press the green Save button to put it on the
+            website. Photos from a phone are fine — they are made smaller automatically.
+          </p>
+        </details>
+
+        <details>
+          <summary>Our hours changed.</summary>
+          <p>
+            Press <strong>Opening hours</strong>. Hours are shown in two places on the website and
+            both update together.
+          </p>
+        </details>
+
+        <details>
+          <summary>A job position has been filled.</summary>
+          <p>
+            Press <strong>Job openings</strong> → <strong>Edit</strong> → set “Show on the site” to{' '}
+            <em>No — the position is filled</em>, and save. It disappears from the Jobs page but
+            stays here, ready to switch back on later.
           </p>
         </details>
       </div>
@@ -80,51 +88,41 @@ export default function HowTo() {
         <details>
           <summary>I made a mess of a section. Can I undo it?</summary>
           <p>
-            <strong>Announcement bar</strong> and <strong>Hours &amp; visiting</strong> each have a{' '}
-            <strong>Restore original wording</strong> button at the bottom. It puts that one section
-            back to how the site launched and leaves everything else alone.
+            Yes. At the bottom of each section press <strong>Made a mistake? Put this section back
+            the way it was</strong>, then <strong>Restore the original wording</strong>. Only that
+            section is changed back.
           </p>
         </details>
 
         <details>
-          <summary>What do the boxes that say “one per line” mean?</summary>
+          <summary>I left a box empty. What happens?</summary>
           <p>
-            Each line you type becomes its own item on the page. In the address box, each line is a
-            line of the address; in the extra hours notes, each line is its own note.
+            For most boxes the website goes back to showing the original wording, so there is never
+            a hole on the page. Optional boxes, like the notice message, stay empty.
           </p>
         </details>
 
         <details>
-          <summary>Can I work from my phone?</summary>
+          <summary>I saved, but the website looks the same.</summary>
           <p>
-            Yes. Go to the same <code>/admin</code> address in your phone browser. The menu along the
-            top scrolls sideways, and menu photos can come straight from your camera roll.
+            Your browser may be showing an old copy. Close the website tab and open it again with
+            the <strong>Open my website</strong> link on the left.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I use my phone or iPad?</summary>
+          <p>
+            Yes. Go to the same address (ending in <code>/admin</code>) on your phone or iPad. You
+            can take a photo with the camera and use it straight away.
           </p>
         </details>
 
         <details>
           <summary>Who can get in here?</summary>
           <p>
-            Anyone with the password. Share it only with people who should be changing the website,
-            and ask for it to be changed if someone leaves. Signing out is in the bottom-left corner.
-          </p>
-        </details>
-
-        <details>
-          <summary>I want to change something that isn’t in this panel.</summary>
-          <p>
-            The rest of the site — the photos, the story, the headings, the phone number and footer —
-            is set and does not need touching day to day. Get in touch if any of it needs to change
-            and we will update it for you.
-          </p>
-        </details>
-
-        <details>
-          <summary>Something looks wrong on the site after I saved.</summary>
-          <p>
-            Refresh the page first — you may be looking at a copy your browser saved. If it still
-            looks wrong, use <strong>Restore original wording</strong> on that section, then make the
-            change again more slowly.
+            Anyone with the password. You stay signed in on this computer for a month. Press{' '}
+            <strong>Sign out</strong> on the left when using a shared computer.
           </p>
         </details>
       </div>

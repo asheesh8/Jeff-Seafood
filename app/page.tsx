@@ -1,33 +1,7 @@
 import Link from 'next/link';
 import SiteHeader from './components/site-header';
 import Announcement from './components/announcement';
-import { loadContent, loadMenus, menuHref, telHref, toLines, toPairs, withBreaks } from './lib/content';
-
-// Awards are a matter of public record rather than day-to-day content, so they
-// stay in code. Everything the restaurant changes itself comes from /admin.
-const awards = [
-  {
-    title: 'Best Restaurant for Business Lunch',
-    years: ['2017', '2018', '2019', '2020', '2022', '2024', '2025'],
-    sourceLabel: 'View 2025 winners',
-    href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
-  },
-  {
-    title: 'Best Restaurant for Business Dinner',
-    years: ['2018', '2019', '2021', '2023', '2024', '2026'],
-    sourceLabel: 'View 2026 winners',
-    href: 'https://vermontbiz.com/news/2026/may/18/2026-best-business-vermont-recipients-announced',
-  },
-  {
-    title: 'Best Small/Medium Venue for Meetings & Events',
-    years: ['2025'],
-    sourceLabel: 'View 2025 winners',
-    href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
-  },
-];
-
-const tripadvisorHref =
-  'https://www.tripadvisor.com/Restaurant_Review-g57385-d1968473-Reviews-Jeff_s_Maine_Seafood-Saint_Albans_Vermont.html';
+import { loadContent, loadMenus, menuHref, telHref, toLines, toPairs, toRows, withBreaks } from './lib/content';
 
 export default async function Home() {
   const [content, menus] = await Promise.all([loadContent(), loadMenus()]);
@@ -37,15 +11,15 @@ export default async function Home() {
   const contactHref = content['site.contact_url'];
   const name = content['site.name'];
 
+  const awards = toRows(content['awards.list'])
+    .filter(([title]) => title)
+    .map(([title, years = '', sourceLabel = '', href = '']) => ({ title, years, sourceLabel, href }));
+
   const onlineConnections = [
-    { name: 'Tripadvisor', note: 'Read traveler reviews', href: tripadvisorHref },
+    { name: 'Tripadvisor', note: 'Read traveler reviews', href: content['site.tripadvisor_url'] },
     { name: 'Facebook', note: 'News & restaurant updates', href: content['site.facebook_url'] },
-    {
-      name: 'VermontBiz',
-      note: 'See the 2025 winners',
-      href: 'https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
-    },
-  ];
+    { name: 'Instagram', note: 'Photos from the kitchen', href: content['site.instagram_url'] },
+  ].filter((connection) => connection.href);
 
   return (
     <main id="main-content">
@@ -75,8 +49,8 @@ export default async function Home() {
         </div>
 
         <div className="hero-hours" aria-label="Restaurant hours">
-          <span>{content['hero.hours_days']}</span>
-          <strong>{content['hero.hours_times']}</strong>
+          <span>{content['visit.hours_open_days']}</span>
+          <strong>{content['visit.hours_open_times']}</strong>
         </div>
         <a className="hero-scroll" href="#welcome" aria-label="Scroll to restaurant introduction">
           Scroll <span aria-hidden="true">↓</span>
@@ -131,13 +105,14 @@ export default async function Home() {
                 </>
               );
 
+              const external = href ? !href.startsWith('/menus/') : false;
               return href ? (
                 <a
                   className="menu-row menu-row-link"
                   key={menu.id}
                   href={href}
-                  target="_blank"
-                  rel="noreferrer"
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
                 >
                   {body}
                 </a>
@@ -153,14 +128,16 @@ export default async function Home() {
               <span>{content['menus.caption_label']}</span>
               <p>{content['menus.caption_text']}</p>
             </div>
-            <a
-              className="button button-coral"
-              href={content['site.menus_url']}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View lunch &amp; dinner menus
-            </a>
+            {content['site.menus_url'] ? (
+              <a
+                className="button button-coral"
+                href={content['site.menus_url']}
+                target={content['site.menus_url'].startsWith('http') ? '_blank' : undefined}
+                rel="noreferrer"
+              >
+                {content['menus.button_label']}
+              </a>
+            ) : null}
           </aside>
         </div>
       </section>
@@ -228,13 +205,11 @@ export default async function Home() {
 
       <section className="recognition-section section-pad" id="recognition" aria-labelledby="recognition-title">
         <div className="recognition-intro">
-          <h2 id="recognition-title">Recognized in Vermont. Recommended by travelers.</h2>
-          <p>
-            VermontBiz readers have recognized Jeff&apos;s for business lunches, dinners, and
-            gatherings across Franklin, Grand Isle, and Addison counties.
-          </p>
+          <h2 id="recognition-title">{content['awards.heading']}</h2>
+          <p>{content['awards.body']}</p>
         </div>
 
+        {awards.length ? (
         <div className="award-ledger" aria-label="VermontBiz Best of Business awards">
           <div className="award-ledger-header" aria-hidden="true">
             <span>VermontBiz Best of Business</span>
@@ -242,13 +217,16 @@ export default async function Home() {
             <span>Results</span>
           </div>
           {awards.map((award) => (
-            <a className="award-row" href={award.href} target="_blank" rel="noreferrer" key={award.title}>
+            <a className="award-row" href={award.href || undefined} target="_blank" rel="noreferrer" key={award.title}>
               <strong>{award.title}</strong>
-              <span className="award-years">{award.years.join(' · ')}</span>
+              <span className="award-years">
+                {award.years.split(/[,·]/).map((year) => year.trim()).filter(Boolean).join(' · ')}
+              </span>
               <span className="award-source">{award.sourceLabel}</span>
             </a>
           ))}
         </div>
+        ) : null}
 
         <nav className="recognition-connections" aria-label={`Find ${name} online`}>
           <p>Stay connected</p>
@@ -317,14 +295,18 @@ export default async function Home() {
             <a href="#story">Our story</a>
             <a href="#spaces">The restaurant</a>
             <a href="#visit">Visit</a>
-            <Link href="/jobs">Jobs at Jeff&apos;s</Link>
+            <Link href="/jobs">Jobs at {content['site.wordmark_lead']}</Link>
           </div>
           <div>
             <p className="visit-label">Connect</p>
             <a href={phoneHref}>{content['site.phone_display']}</a>
             <a href={contactHref} target="_blank" rel="noreferrer">Contact us</a>
-            <a href={content['site.facebook_url']} target="_blank" rel="noreferrer">Facebook ↗</a>
-            <a href={content['site.instagram_url']} target="_blank" rel="noreferrer">Instagram ↗</a>
+            {content['site.facebook_url'] ? (
+              <a href={content['site.facebook_url']} target="_blank" rel="noreferrer">Facebook ↗</a>
+            ) : null}
+            {content['site.instagram_url'] ? (
+              <a href={content['site.instagram_url']} target="_blank" rel="noreferrer">Instagram ↗</a>
+            ) : null}
           </div>
         </div>
 

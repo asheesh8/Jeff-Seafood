@@ -2,7 +2,8 @@ import { cookies } from 'next/headers';
 import { getSecret } from './store';
 
 const COOKIE = 'jeffs_admin';
-const SESSION_HOURS = 12;
+// A long session so the owner is not asked for the password every visit.
+const SESSION_HOURS = 24 * 30;
 
 const encoder = new TextEncoder();
 

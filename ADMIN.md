@@ -53,11 +53,10 @@ instead, which is why changing the password signs everyone out.
 
 `app/lib/defaults.ts` is the source of truth:
 
-- `CONTENT_GROUPS` — field definitions that **generate the admin forms**.
-  Deliberately trimmed to two groups (announcement bar, hours & visiting), since
-  those plus menus and jobs are the only things the restaurant edits. Add a
-  group or field there and it appears in the panel automatically; new sidebar
-  entries go in `app/admin/panel.tsx`.
+- `CONTENT_GROUPS` — field definitions that **generate the admin forms**, one
+  group per screen. Add a group or field there and it appears in the editor
+  automatically (pick its `area` for the sidebar; icons are in
+  `app/admin/panel.tsx`).
 - `DEFAULT_CONTENT` — the value every field falls back to, matching what the
   site said before any of this existed.
 - `DEFAULT_MENUS` / `DEFAULT_JOBS` — shown until the owners save their own.
@@ -117,8 +116,8 @@ The Jobs page carries an application form
 ([`app/jobs/application-form.tsx`](app/jobs/application-form.tsx)). There is no
 mail service behind it and nothing is stored or sent server-side: on submit it
 builds a Gmail compose URL and opens it in a new tab with the subject and body
-already written, addressed to `APPLICATION_EMAIL` in `app/lib/defaults.ts`
-(currently `jamestjehle@gmail.com`). The applicant presses Send themselves,
+already written, addressed to the email set under **Jobs page wording** in the editor
+(default `jamestjehle@gmail.com`). The applicant presses Send themselves,
 which also lets them attach a résumé to the same message.
 
 A secondary "use my own email app" button does the same as a `mailto:` link, for
@@ -135,24 +134,44 @@ applicants who are not Gmail users.
 Menu files and photos are stored under a content-addressed key (a hash of the
 file), so replacing one produces a new URL instead of a stale cached copy.
 
-Limits: 10 MB, and JPG / PNG / WEBP / GIF / AVIF / PDF only.
+Limits: 4 MB after in-browser resizing, and JPG / PNG / WEBP / GIF / AVIF / PDF only.
 
-## What is not editable
+## What the owner can edit
 
-The panel covers four things: the announcement bar, menus, jobs, and hours &
-visiting. Everything else renders from `DEFAULT_CONTENT` and is changed in code.
+The editor is built for a non-technical owner: large text, big buttons, a
+"Start here" screen of tiles, plain-language labels, one sticky green **Save**
+button, an "unsaved changes" warning, and a per-section **Restore the original
+wording** button.
 
-That includes all the photos (hero, story, lounge, the room grid), the hero
-headline and intro, the welcome, story, gather and restaurant sections, the
-phone number, social links and footer, and the VermontBiz awards table.
+Everything on the public site is editable:
 
-All of it is still keyed through the content layer, so re-exposing any of it is
-a matter of pasting its group definition back into `CONTENT_GROUPS` and adding a
-line to `SECTIONS` in `app/admin/panel.tsx` — the forms and the save path
-already work.
+- **Menus & prices** — each menu can have typed dishes (name, description,
+  price, plus headings like "Appetizers") which get their own page at
+  `/menus/<id>`, and/or an attached photo or PDF, and/or an outside link.
+  Priority when a visitor taps a menu: typed dishes → file → link.
+- **Notice at the top**, **Opening hours** (also drives the hours in the hero),
+  **Phone, address & links** (the `tel:` link is derived from the phone number
+  as typed), **Job openings**.
+- Every home-page section: hero, welcome, menu wording, story and timeline,
+  parties & catering, the three restaurant photos, awards & review links.
+- Jobs page wording and photo, the email that receives applications, the
+  restaurant name, footer and Google description.
 
-Note that `Maine` still appears inside the Google Maps and Tripadvisor URLs.
-Those are external identifiers, not branding — editing them breaks the links.
+Field definitions live in `CONTENT_GROUPS` (`app/lib/defaults.ts`); add a field
+there and it appears in the editor. Field types: `text`, `textarea`, `lines`,
+`toggle`, `image` (with an optional photo-description `altKey`), and `rows`
+(a repeating list of boxes, stored as `a | b` lines). Fields marked
+`optional: true` may be saved empty to hide them; everything else falls back to
+its default when cleared.
+
+### Photos
+
+Photos are resized in the browser (max 2400 px, JPEG) before upload, so phone
+photos of any size work and stay well under Vercel's 4.5 MB request limit.
+`next.config.ts` raises the server-action body limit to 4 MB; PDFs over 4 MB
+are refused with a friendly message.
+
+Sessions last 30 days so the owner is not asked for the password every visit.
 
 ## Worth knowing
 

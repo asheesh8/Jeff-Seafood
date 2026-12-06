@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signOutAction } from './actions';
 import type { Content } from '../lib/content';
 import type { GroupDef, JobItem, MenuItem } from '../lib/defaults';
@@ -9,18 +9,24 @@ import ContentForm from './content-form';
 import MenusPanel from './menus-panel';
 import JobsPanel from './jobs-panel';
 import HowTo from './how-to';
+import { confirmLeave } from './dirty';
 
-type Section = { id: string; label: string };
+type Tile = { id: string; label: string; summary: string; icon: string };
 
-// Only the four things the restaurant changes week to week. The rest of the
-// page keeps the wording it launched with.
-const SECTIONS: Section[] = [
-  { id: 'group:announcement', label: 'Announcement bar' },
-  { id: 'menus', label: 'Menus' },
-  { id: 'jobs', label: 'Jobs' },
-  { id: 'group:visit', label: 'Hours & visiting' },
-  { id: 'how-to', label: 'How this works' },
-];
+const ICONS: Record<string, string> = {
+  announcement: '📣',
+  hours: '🕒',
+  contact: '📞',
+  hero: '🏠',
+  welcome: '👋',
+  'menus-text': '📝',
+  story: '📖',
+  gather: '🎉',
+  spaces: '🖼️',
+  awards: '🏆',
+  'jobs-page': '📋',
+  footer: '⚙️',
+};
 
 export default function Panel({
   groups,
@@ -35,33 +41,78 @@ export default function Panel({
   jobs: JobItem[];
   storage: StorageStatus;
 }) {
-  const [active, setActive] = useState('group:announcement');
+  const [active, setActive] = useState('home');
+
+  // Keep the open section in the address bar, so the browser's Back button and
+  // a page refresh both land where the owner expects.
+  useEffect(() => {
+    const read = () => setActive(window.location.hash.slice(1) || 'home');
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
+  }, []);
+
+  const go = (id: string) => {
+    if (id === active || !confirmLeave()) return;
+    window.history.pushState(null, '', id === 'home' ? '/admin' : `#${id}`);
+    setActive(id);
+    window.scrollTo({ top: 0 });
+  };
+
+  const tile = (group: GroupDef): Tile => ({
+    id: `group:${group.id}`,
+    label: group.label,
+    summary: group.summary,
+    icon: ICONS[group.id] ?? '✏️',
+  });
+
+  const weekly: Tile[] = [
+    { id: 'menus', label: 'Menus & prices', summary: 'Dishes, prices and menu photos', icon: '🦞' },
+    ...groups.filter((g) => g.area === 'weekly').map(tile),
+    { id: 'jobs', label: 'Job openings', summary: 'Add or remove positions you are hiring for', icon: '🧑‍🍳' },
+  ];
+  const home = groups.filter((g) => g.area === 'home').map(tile);
+  const other = groups.filter((g) => g.area === 'other').map(tile);
 
   const group = active.startsWith('group:')
     ? groups.find((candidate) => candidate.id === active.slice('group:'.length))
     : undefined;
+
+  const navButton = (item: Tile) => (
+    <button
+      key={item.id}
+      type="button"
+      className="admin-side-item"
+      aria-current={active === item.id}
+      onClick={() => go(item.id)}
+    >
+      <span aria-hidden="true">{item.icon}</span> {item.label}
+    </button>
+  );
 
   return (
     <div className="admin-shell">
       <nav className="admin-side" aria-label="Admin sections">
         <span className="admin-brand">
           {content['site.wordmark_lead']}
-          <small>Content panel</small>
+          <small>Website editor</small>
         </span>
 
-        {SECTIONS.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            aria-current={active === section.id}
-            onClick={() => setActive(section.id)}
-          >
-            {section.label}
-          </button>
-        ))}
+        <button type="button" aria-current={active === 'home'} onClick={() => go('home')}>
+          <span aria-hidden="true">⭐</span> Start here
+        </button>
+        <span className="admin-side-label">Most used</span>
+        {weekly.map(navButton)}
+        <span className="admin-side-label">Home page</span>
+        {home.map(navButton)}
+        <span className="admin-side-label">Everything else</span>
+        {other.map(navButton)}
+        <button type="button" className="admin-side-item" aria-current={active === 'how-to'} onClick={() => go('how-to')}>
+          <span aria-hidden="true">❓</span> Help
+        </button>
 
         <div className="admin-side-foot">
-          <a href="/" target="_blank" rel="noreferrer">View the site ↗</a>
+          <a href="/" target="_blank" rel="noreferrer">Open my website ↗</a>
           <form action={signOutAction}>
             <button type="submit">Sign out</button>
           </form>
@@ -73,34 +124,35 @@ export default function Panel({
           <div className="admin-banner">
             <h3>Saving is not switched on yet</h3>
             <p>
-              The site is running on its built-in wording, which is why everything below already
-              looks right. Nothing you save here will stick until storage is connected.
-            </p>
-            <p>
-              On Vercel that means adding a Blob store to the project so{' '}
-              <code>BLOB_READ_WRITE_TOKEN</code> is set; on Cloudflare it means provisioning the{' '}
-              <code>MEDIA</code> R2 bucket. Either way the public site keeps working normally in the
-              meantime.
+              The website is showing its built-in wording. Nothing saved here will stick until
+              storage is connected. (For whoever set up the site: add a Blob store to the Vercel
+              project so <code>BLOB_READ_WRITE_TOKEN</code> is set, then redeploy.)
             </p>
           </div>
         ) : null}
 
-        {storage.demoPassword ? (
+        {storage.demoPassword && active === 'home' ? (
           <div className="admin-banner">
-            <h3>This panel is using the demo password</h3>
+            <h3>This editor is still using the demo password</h3>
             <p>
-              The demo password is part of the site&apos;s public source code, so anyone can look it
-              up and edit these pages. Fine while you are trying things out — not fine once the site
-              is live.
-            </p>
-            <p>
-              To fix it, set an <code>ADMIN_PASSWORD</code> environment variable on the hosting
-              project and redeploy. This notice disappears once you do.
+              Anyone who knows the demo password could change the website. (For whoever set up the
+              site: set an <code>ADMIN_PASSWORD</code> environment variable on the hosting project
+              and redeploy. This notice then disappears.)
             </p>
           </div>
         ) : null}
 
-        {active === 'menus' ? (
+        {active === 'home' ? (
+          <>
+            <header>
+              <h2>What would you like to change today?</h2>
+              <p>Press one of the boxes below. Nothing changes on your website until you press the green Save button.</p>
+            </header>
+            <TileGrid title="Most used" tiles={weekly} onPick={go} />
+            <TileGrid title="Home page, from top to bottom" tiles={home} onPick={go} />
+            <TileGrid title="Everything else" tiles={[...other, { id: 'how-to', label: 'Help', summary: 'How this editor works', icon: '❓' }]} onPick={go} />
+          </>
+        ) : active === 'menus' ? (
           <MenusPanel menus={menus} canUpload={storage.ready} />
         ) : active === 'jobs' ? (
           <JobsPanel jobs={jobs} />
@@ -111,5 +163,22 @@ export default function Panel({
         ) : null}
       </main>
     </div>
+  );
+}
+
+function TileGrid({ title, tiles, onPick }: { title: string; tiles: Tile[]; onPick: (id: string) => void }) {
+  return (
+    <section className="admin-tiles-section">
+      <h3>{title}</h3>
+      <div className="admin-tiles">
+        {tiles.map((tile) => (
+          <button key={tile.id} type="button" className="admin-tile" onClick={() => onPick(tile.id)}>
+            <span className="admin-tile-icon" aria-hidden="true">{tile.icon}</span>
+            <strong>{tile.label}</strong>
+            <span>{tile.summary}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

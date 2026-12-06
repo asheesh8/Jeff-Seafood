@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '../components/site-header';
 import Announcement from '../components/announcement';
-import { loadContent, loadJobs, telHref } from '../lib/content';
+import { loadContent, loadJobs, telHref, withBreaks } from '../lib/content';
 import { APPLICATION_EMAIL } from '../lib/defaults';
 import ApplicationForm from './application-form';
 
@@ -31,27 +31,27 @@ export default async function Jobs() {
 
       <section className="jobs-intro section-pad" aria-labelledby="jobs-title">
         <div>
-          <Link className="text-link text-link-light" href="/">Back to Jeff&apos;s</Link>
-          <h1 id="jobs-title">Join the team<br />at Jeff&apos;s.</h1>
-          <p>We&apos;re hiring in downtown Saint Albans. Find your place in the kitchen with a fun, experienced team.</p>
+          <Link className="text-link text-link-light" href="/">Back to {content['site.wordmark_lead']}</Link>
+          <h1 id="jobs-title">{withBreaks(content['jobs.heading'])}</h1>
+          <p>{content['jobs.intro']}</p>
           <a className="button button-light" href="#open-positions">View open positions</a>
         </div>
         <figure className="jobs-photo">
-          <img src={content['spaces.one_image']} alt={content['spaces.one_alt']} width="1200" height="900" />
-          <figcaption>65 North Main Street · Saint Albans, Vermont</figcaption>
+          <img src={content['jobs.image']} alt={content['jobs.image_alt']} width="1200" height="900" />
+          {content['jobs.image_caption'] ? <figcaption>{content['jobs.image_caption']}</figcaption> : null}
         </figure>
       </section>
 
       <section className="jobs-openings section-pad" id="open-positions" aria-labelledby="openings-title">
         <div className="jobs-section-heading">
           <h2 id="openings-title">Open positions</h2>
-          <p>Uniforms and paid time off are provided. The restaurant is closed Sundays and Mondays.</p>
+          {content['jobs.openings_note'] ? <p>{content['jobs.openings_note']}</p> : null}
         </div>
 
         {openings.length === 0 ? (
           <p className="jobs-empty">
-            There are no openings posted right now. Check back soon, or call us at{' '}
-            <a href={phoneHref}>{content['site.phone_display']}</a>.
+            {content['jobs.empty_note']}{' '}
+            <a href={phoneHref}>{content['site.phone_display']}</a>
           </p>
         ) : (
           openings.map((job) => (
@@ -78,7 +78,7 @@ export default async function Jobs() {
 
       </section>
 
-      <ApplicationForm openings={openings} recipient={APPLICATION_EMAIL} />
+      <ApplicationForm openings={openings} recipient={content['jobs.application_email'] || APPLICATION_EMAIL} />
 
       <footer className="jobs-footer">
         <Link className="wordmark" href="/" aria-label={`${content['site.name']} home`}>
