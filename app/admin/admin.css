@@ -232,6 +232,7 @@
 .admin-shell input[type='text'],
 .admin-shell input[type='password'],
 .admin-shell input[type='url'],
+.admin-shell input:not([type]),
 .admin-shell textarea,
 .admin-shell select,
 .admin-gate input[type='password'] {
@@ -621,3 +622,16 @@
   .admin-dish-fields { grid-template-columns: minmax(0, 1fr); }
   .admin-savebar .admin-button { flex: 1 1 100%; }
 }
+
+/* Structured menu editing */
+.menu-admin-top { margin: 0 0 1.25rem; padding: 0; border: 0; }
+.menu-section-editor { margin: 1.25rem 0; border: 1px solid var(--admin-line, #cbd0cf); }
+.menu-section-editor > summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.2rem; cursor: pointer; font-size: 1.2rem; font-weight: 700; background: rgba(11,30,39,.035); }
+.menu-section-editor > summary span { font-size: 1rem; font-weight: 400; }
+.menu-section-editor-body { padding: 1.25rem; }
+.menu-edit-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.dish-editor { min-width: 0; margin: 1.75rem 0; padding: 1.1rem; border: 1px solid #cbd0cf; }
+.dish-editor legend { padding-inline: .5rem; font-size: 1.1rem; font-weight: 700; }
+.menu-edit-tools .dish-visibility { display: inline-flex; align-items: center; gap: .6rem; margin-right: auto; font-size: 1.05rem; font-weight: 600; }
+.menu-editor .dish-visibility input { width: 1.5rem; height: 1.5rem; padding: 0; }
+@media (max-width: 620px) { .menu-section-editor-body, .dish-editor { padding: .8rem; } }

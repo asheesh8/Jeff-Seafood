@@ -5,6 +5,7 @@ import Announcement from '../components/announcement';
 import { loadContent, loadJobs, telHref, withBreaks } from '../lib/content';
 import { APPLICATION_EMAIL } from '../lib/defaults';
 import ApplicationForm from './application-form';
+import SiteFooter from '../components/site-footer';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await loadContent();
@@ -27,7 +28,7 @@ export default async function Jobs() {
     <main id="main-content" className="jobs-page">
       <a className="skip-link" href="#open-positions">Skip to open positions</a>
       <Announcement content={content} />
-      <SiteHeader content={content} isJobs />
+      <SiteHeader content={content} active="jobs" />
 
       <section className="jobs-intro section-pad" aria-labelledby="jobs-title">
         <div>
@@ -80,15 +81,7 @@ export default async function Jobs() {
 
       <ApplicationForm openings={openings} recipient={content['jobs.application_email'] || APPLICATION_EMAIL} />
 
-      <footer className="jobs-footer">
-        <Link className="wordmark" href="/" aria-label={`${content['site.name']} home`}>
-          <span>{content['site.wordmark_lead']}</span>
-          <small>{content['site.wordmark_small']}</small>
-        </Link>
-        <Link href="/#visit">Visit the restaurant</Link>
-        <a href={phoneHref}>{content['site.phone_display']}</a>
-        <span>© {new Date().getFullYear()} {content['site.name']}</span>
-      </footer>
+      <SiteFooter content={content} />
     </main>
   );
 }

@@ -10,6 +10,8 @@ import MenusPanel from './menus-panel';
 import JobsPanel from './jobs-panel';
 import HowTo from './how-to';
 import { confirmLeave } from './dirty';
+import PartiesPanel from './parties-panel';
+import type { PartyInquiry } from '../lib/party-inquiries';
 
 type Tile = { id: string; label: string; summary: string; icon: string };
 
@@ -18,12 +20,10 @@ const ICONS: Record<string, string> = {
   hours: '🕒',
   contact: '📞',
   hero: '🏠',
-  welcome: '👋',
   'menus-text': '📝',
+  'home-more': '🔗',
   story: '📖',
   gather: '🎉',
-  spaces: '🖼️',
-  awards: '🏆',
   'jobs-page': '📋',
   footer: '⚙️',
 };
@@ -34,12 +34,18 @@ export default function Panel({
   menus,
   jobs,
   storage,
+  inquiries,
+  unreadableInquiries,
+  jobsInitialized,
 }: {
   groups: GroupDef[];
   content: Content;
   menus: MenuItem[];
   jobs: JobItem[];
   storage: StorageStatus;
+  inquiries: PartyInquiry[];
+  unreadableInquiries: number;
+  jobsInitialized: boolean;
 }) {
   const [active, setActive] = useState('home');
 
@@ -67,8 +73,9 @@ export default function Panel({
   });
 
   const weekly: Tile[] = [
-    { id: 'menus', label: 'Menus & prices', summary: 'Dishes, prices and menu photos', icon: '🦞' },
+    { id: 'menus', label: 'Menus & prices', summary: 'Dishes, prices and sections on each menu', icon: '🦞' },
     ...groups.filter((g) => g.area === 'weekly').map(tile),
+    { id: 'parties', label: 'Party requests', summary: 'Read requests sent from the Events & Catering page', icon: '📬' },
     { id: 'jobs', label: 'Job openings', summary: 'Add or remove positions you are hiring for', icon: '🧑‍🍳' },
   ];
   const home = groups.filter((g) => g.area === 'home').map(tile);
@@ -105,7 +112,7 @@ export default function Panel({
         {weekly.map(navButton)}
         <span className="admin-side-label">Home page</span>
         {home.map(navButton)}
-        <span className="admin-side-label">Everything else</span>
+        <span className="admin-side-label">Other pages</span>
         {other.map(navButton)}
         <button type="button" className="admin-side-item" aria-current={active === 'how-to'} onClick={() => go('how-to')}>
           <span aria-hidden="true">❓</span> Help
@@ -150,12 +157,14 @@ export default function Panel({
             </header>
             <TileGrid title="Most used" tiles={weekly} onPick={go} />
             <TileGrid title="Home page, from top to bottom" tiles={home} onPick={go} />
-            <TileGrid title="Everything else" tiles={[...other, { id: 'how-to', label: 'Help', summary: 'How this editor works', icon: '❓' }]} onPick={go} />
+            <TileGrid title="Other pages" tiles={[...other, { id: 'how-to', label: 'Help', summary: 'How this editor works', icon: '❓' }]} onPick={go} />
           </>
         ) : active === 'menus' ? (
-          <MenusPanel menus={menus} canUpload={storage.ready} />
+          <MenusPanel menus={menus} />
         ) : active === 'jobs' ? (
-          <JobsPanel jobs={jobs} />
+          <JobsPanel jobs={jobs} initialized={jobsInitialized} />
+        ) : active === 'parties' ? (
+          <PartiesPanel inquiries={inquiries} unreadable={unreadableInquiries} />
         ) : active === 'how-to' ? (
           <HowTo />
         ) : group ? (

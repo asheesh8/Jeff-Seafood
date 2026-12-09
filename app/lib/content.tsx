@@ -1,9 +1,9 @@
 import { readStore } from './store';
+import { resolveMenus, publishedMenus } from './menu-helpers';
 import {
   CONTENT_GROUPS,
   DEFAULT_CONTENT,
   DEFAULT_JOBS,
-  DEFAULT_MENUS,
   type JobItem,
   type MenuItem,
 } from './defaults';
@@ -33,20 +33,15 @@ export async function loadContent(): Promise<Content> {
 }
 
 export async function loadMenus({ includeDrafts = false } = {}): Promise<MenuItem[]> {
-  const { menus } = await readStore();
-
-  // An untouched store means the owners have not set menus up yet, so the
-  // original six categories still show on the site.
-  if (menus.length === 0) return includeDrafts ? [] : DEFAULT_MENUS;
-
-  const sorted = [...menus].sort((a, b) => a.sortOrder - b.sortOrder);
-  return includeDrafts ? sorted : sorted.filter((menu) => menu.status === 'published');
+  const { menus, menusInitialized } = await readStore();
+  const sorted = resolveMenus(menus, menusInitialized);
+  return includeDrafts ? sorted : publishedMenus(sorted);
 }
 
 export async function loadJobs({ includeDrafts = false } = {}): Promise<JobItem[]> {
-  const { jobs } = await readStore();
+  const { jobs, jobsInitialized } = await readStore();
 
-  if (jobs.length === 0) return includeDrafts ? [] : DEFAULT_JOBS;
+  if (jobs.length === 0) return includeDrafts || jobsInitialized ? [] : DEFAULT_JOBS;
 
   const sorted = [...jobs].sort((a, b) => a.sortOrder - b.sortOrder);
   return includeDrafts ? sorted : sorted.filter((job) => job.status === 'published');
@@ -81,25 +76,12 @@ export function withBreaks(value: string | undefined): React.ReactNode[] {
   );
 }
 
-/** Splits `"a | b | c"` lines into arrays of trimmed cells. */
-export function toRows(value: string | undefined): string[][] {
-  return toLines(value).map((line) => line.split('|').map((cell) => cell.trim()));
+/** The one or two "days / times" pairs from Opening hours, skipping a blank second pair. */
+export function openingHours(content: Content): { days: string; times: string }[] {
+  return [
+    { days: content['visit.hours_open_days'], times: content['visit.hours_open_times'] },
+    { days: content['visit.hours_second_days'], times: content['visit.hours_second_times'] },
+  ].filter(({ days, times }) => days && times);
 }
 
-/** Builds a dialable number from however the phone number is written. */
-export function telHref(content: Content): string {
-  const digits = (content['site.phone_display'] ?? '').replace(/[^0-9]/g, '');
-  if (digits.length === 10) return `tel:+1${digits}`;
-  if (digits.length === 11 && digits.startsWith('1')) return `tel:+${digits}`;
-  return `tel:${digits}`;
-}
-
-/** Where a menu row points: its uploaded file, its own link, or the shared menus page. */
-export function menuHref(menu: MenuItem, content: Content): string | null {
-  // fileUrl is absolute where the host serves blobs itself, and a /uploads/…
-  // path where the file comes back through this app.
-  if (menu.dishes?.length) return `/menus/${menu.id}`;
-  if (menu.fileUrl) return menu.fileUrl;
-  if (menu.linkUrl) return menu.linkUrl;
-  return content['site.menus_url'] || null;
-}
+export { telHref } from './phone';

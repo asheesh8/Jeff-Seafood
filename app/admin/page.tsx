@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import './admin.css';
 import { isSignedIn } from '../lib/auth';
-import { getStorageStatus } from '../lib/store';
+import { getStorageStatus, readStore } from '../lib/store';
+import { loadPartyInquiries } from '../lib/inquiry-storage';
 import { loadContent, loadJobs, loadMenus } from '../lib/content';
 import { CONTENT_GROUPS } from '../lib/defaults';
 import SignIn from './sign-in';
@@ -17,11 +18,13 @@ export const metadata: Metadata = {
 export default async function Admin() {
   if (!(await isSignedIn())) return <SignIn />;
 
-  const [content, menus, jobs, storage] = await Promise.all([
+  const [content, menus, jobs, storage, store, partyData] = await Promise.all([
     loadContent(),
     loadMenus({ includeDrafts: true }),
     loadJobs({ includeDrafts: true }),
     getStorageStatus(),
+    readStore(),
+    loadPartyInquiries(),
   ]);
 
   return (
@@ -31,6 +34,9 @@ export default async function Admin() {
       menus={menus}
       jobs={jobs}
       storage={storage}
+      inquiries={partyData.inquiries}
+      unreadableInquiries={partyData.unreadable}
+      jobsInitialized={store.jobsInitialized ?? false}
     />
   );
 }

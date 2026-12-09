@@ -1,326 +1,66 @@
 import Link from 'next/link';
 import SiteHeader from './components/site-header';
+import InteractiveMenu from './components/interactive-menu';
+import SiteFooter from './components/site-footer';
 import Announcement from './components/announcement';
-import { loadContent, loadMenus, menuHref, telHref, toLines, toPairs, toRows, withBreaks } from './lib/content';
+import { loadContent, loadMenus, openingHours, telHref, withBreaks } from './lib/content';
+import { GOOGLE_REVIEWS, REVIEW_SOURCE } from './lib/reviews';
 
 export default async function Home() {
   const [content, menus] = await Promise.all([loadContent(), loadMenus()]);
-
-  const phoneHref = telHref(content);
-  const mapsHref = content['site.maps_url'];
-  const contactHref = content['site.contact_url'];
-  const name = content['site.name'];
-
-  const awards = toRows(content['awards.list'])
-    .filter(([title]) => title)
-    .map(([title, years = '', sourceLabel = '', href = '']) => ({ title, years, sourceLabel, href }));
-
-  const onlineConnections = [
-    { name: 'Tripadvisor', note: 'Read traveler reviews', href: content['site.tripadvisor_url'] },
-    { name: 'Facebook', note: 'News & restaurant updates', href: content['site.facebook_url'] },
-    { name: 'Instagram', note: 'Photos from the kitchen', href: content['site.instagram_url'] },
-  ].filter((connection) => connection.href);
-
+  const phone = telHref(content);
+  const hours = openingHours(content);
   return (
-    <main id="main-content">
-      <a className="skip-link" href="#welcome">Skip to content</a>
+    <main id="main-content" className="home-page">
+      <a className="skip-link" href="#menus">Skip to menus</a>
       <Announcement content={content} />
-
+      <SiteHeader content={content} active="home" />
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-media" aria-hidden="true">
-          <img src={content['hero.image']} alt="" />
+          <img src={content['hero.image']} alt="" fetchPriority="high" />
           <div className="hero-veil" />
         </div>
-
-        <SiteHeader content={content} />
-
-        <p className="hero-location">{content['hero.location']}</p>
-
         <div className="hero-copy">
-          <p className="eyebrow eyebrow-light">{content['hero.eyebrow']}</p>
+          {content['hero.eyebrow'] ? <p className="eyebrow eyebrow-light">{content['hero.eyebrow']}</p> : null}
           <h1 id="hero-title">{withBreaks(content['hero.title'])}</h1>
           <p className="hero-intro">{content['hero.intro']}</p>
           <div className="hero-actions">
             <a className="button button-light" href="#menus">{content['hero.cta_label']}</a>
-            <a className="text-link text-link-light" href={phoneHref}>
-              Call {content['site.phone_display']} <span aria-hidden="true">↗</span>
-            </a>
+            <a className="text-link text-link-light" href={phone}>Call to reserve <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-
-        <div className="hero-hours" aria-label="Restaurant hours">
-          <span>{content['visit.hours_open_days']}</span>
-          <strong>{content['visit.hours_open_times']}</strong>
-        </div>
-        <a className="hero-scroll" href="#welcome" aria-label="Scroll to restaurant introduction">
-          Scroll <span aria-hidden="true">↓</span>
-        </a>
+        <div className="hero-hours">{hours.map(({ days, times }) => <div key={days}><span>{days}</span> <strong>{times}</strong></div>)}</div>
       </section>
 
-      <section className="welcome section-pad" id="welcome">
-        <div>
-          <p className="eyebrow">{content['welcome.eyebrow']}</p>
-          <h2>{withBreaks(content['welcome.heading'])}</h2>
-        </div>
-        <div className="welcome-copy">
-          <p>{content['welcome.body']}</p>
-          <a className="text-link" href="#story">
-            {content['welcome.link_label']} <span aria-hidden="true">↘</span>
-          </a>
-        </div>
-        <div className="welcome-proof" aria-label="Restaurant facts">
-          {toPairs(content['welcome.proof']).map((fact) => (
-            <div key={fact.lead}>
-              <strong>{fact.lead}</strong>
-              <span>{fact.detail}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="menu-section section-pad" id="menus">
-        <div className="section-heading section-heading-light">
-          <div>
-            <p className="eyebrow eyebrow-light">{content['menus.eyebrow']}</p>
-            <h2>{withBreaks(content['menus.heading'])}</h2>
-          </div>
-          <div className="section-heading-copy">
-            <p>{content['menus.body']}</p>
-            <p className="menu-note">{content['menus.note']}</p>
-          </div>
-        </div>
-
-        <div className="menu-layout">
-          <div className="menu-ledger">
-            {menus.map((menu, index) => {
-              const href = menuHref(menu, content);
-              const body = (
-                <>
-                  <span className="menu-row-index">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3>{menu.title}</h3>
-                    <p>{menu.blurb}</p>
-                  </div>
-                  <span className="menu-row-mark" aria-hidden="true">✦</span>
-                </>
-              );
-
-              const external = href ? !href.startsWith('/menus/') : false;
-              return href ? (
-                <a
-                  className="menu-row menu-row-link"
-                  key={menu.id}
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noreferrer' : undefined}
-                >
-                  {body}
-                </a>
-              ) : (
-                <article className="menu-row" key={menu.id}>{body}</article>
-              );
-            })}
-          </div>
-
-          <aside className="menu-media">
-            <img src={content['menus.image']} alt={content['menus.image_alt']} />
-            <div className="menu-media-caption">
-              <span>{content['menus.caption_label']}</span>
-              <p>{content['menus.caption_text']}</p>
-            </div>
-            {content['site.menus_url'] ? (
-              <a
-                className="button button-coral"
-                href={content['site.menus_url']}
-                target={content['site.menus_url'].startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-              >
-                {content['menus.button_label']}
-              </a>
-            ) : null}
-          </aside>
-        </div>
-      </section>
-
-      <section className="story-section section-pad" id="story">
-        <div className="story-media">
-          <img src={content['story.image']} alt={content['story.image_alt']} />
-          <span className="story-stamp">{withBreaks(content['story.stamp'])}</span>
-        </div>
-
-        <div className="story-copy">
-          <p className="eyebrow">{content['story.eyebrow']}</p>
-          <h2>{withBreaks(content['story.heading'])}</h2>
-          <p className="story-lede">{content['story.lede']}</p>
-          <p>{content['story.body']}</p>
-
-          <div className="history-line" aria-label={`${name} timeline`}>
-            {toPairs(content['story.timeline']).map((entry) => (
-              <div key={entry.lead}>
-                <strong>{entry.lead}</strong>
-                <span>{entry.detail}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="private-section" aria-labelledby="private-title">
-        <img src={content['gather.image']} alt={content['gather.image_alt']} />
-        <div className="private-veil" />
-        <div className="private-copy">
-          <p className="eyebrow eyebrow-light">{content['gather.eyebrow']}</p>
-          <h2 id="private-title">{withBreaks(content['gather.heading'])}</h2>
-          <p>{content['gather.body']}</p>
-          <a className="button button-light" href={phoneHref}>{content['gather.cta_label']}</a>
-        </div>
-      </section>
-
-      <section className="spaces-section section-pad" id="spaces">
+      <section className="menu-section section-pad" id="menus" aria-labelledby="menus-title">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">{content['spaces.eyebrow']}</p>
-            <h2>{withBreaks(content['spaces.heading'])}</h2>
-          </div>
-          <div className="section-heading-copy">
-            <p>{content['spaces.body']}</p>
-          </div>
+          <div><p className="eyebrow">{content['menus.eyebrow']}</p><h2 id="menus-title">{content['menus.heading']}</h2></div>
+          <div className="section-heading-copy"><p>{content['menus.body']}</p></div>
         </div>
+        <InteractiveMenu menus={menus} image={content['menus.image']} imageAlt={content['menus.image_alt']} />
+      </section>
 
-        <div className="space-grid">
-          <figure className="space-card space-card-wide">
-            <img src={content['spaces.one_image']} alt={content['spaces.one_alt']} />
-            <figcaption><span>01</span>{content['spaces.one_caption']}</figcaption>
-          </figure>
-          <figure className="space-card space-card-food">
-            <img src={content['spaces.two_image']} alt={content['spaces.two_alt']} />
-            <figcaption><span>02</span>{content['spaces.two_caption']}</figcaption>
-          </figure>
-          <figure className="space-card space-card-lounge">
-            <img src={content['spaces.three_image']} alt={content['spaces.three_alt']} />
-            <figcaption><span>03</span>{content['spaces.three_caption']}</figcaption>
-          </figure>
+      <section className="home-links section-pad" aria-label="More at Jeff’s">
+        <article><p className="eyebrow">{content['home.story_eyebrow']}</p><h2>{content['home.story_heading']}</h2><p>{content['home.story_text']}</p><Link className="text-link" href="/our-story">{content['home.story_link']} <span aria-hidden="true">↗</span></Link></article>
+        <article><p className="eyebrow">{content['home.gather_eyebrow']}</p><h2>{content['home.gather_heading']}</h2><p>{content['gather.body']}</p><Link className="text-link" href="/parties">{content['home.gather_link']} <span aria-hidden="true">↗</span></Link></article>
+      </section>
+
+      <section className="reviews-section section-pad" aria-labelledby="reviews-title">
+        <div className="section-heading"><div><p className="eyebrow">Google reviews</p><h2 id="reviews-title">From our guests</h2></div><a className="text-link" href={content['site.reviews_url']} target="_blank" rel="noreferrer">Read reviews on Google <span aria-hidden="true">↗</span></a></div>
+        <div className="review-grid">
+          {GOOGLE_REVIEWS.map(review => <figure className="review" key={review.author}><blockquote>“{review.excerpt}”</blockquote><figcaption>{review.author}<a href={REVIEW_SOURCE} target="_blank" rel="noreferrer">Google review · View source ↗</a></figcaption></figure>)}
         </div>
       </section>
 
-      <section className="recognition-section section-pad" id="recognition" aria-labelledby="recognition-title">
-        <div className="recognition-intro">
-          <h2 id="recognition-title">{content['awards.heading']}</h2>
-          <p>{content['awards.body']}</p>
-        </div>
-
-        {awards.length ? (
-        <div className="award-ledger" aria-label="VermontBiz Best of Business awards">
-          <div className="award-ledger-header" aria-hidden="true">
-            <span>VermontBiz Best of Business</span>
-            <span>Winning years</span>
-            <span>Results</span>
-          </div>
-          {awards.map((award) => (
-            <a className="award-row" href={award.href || undefined} target="_blank" rel="noreferrer" key={award.title}>
-              <strong>{award.title}</strong>
-              <span className="award-years">
-                {award.years.split(/[,·]/).map((year) => year.trim()).filter(Boolean).join(' · ')}
-              </span>
-              <span className="award-source">{award.sourceLabel}</span>
-            </a>
-          ))}
-        </div>
-        ) : null}
-
-        <nav className="recognition-connections" aria-label={`Find ${name} online`}>
-          <p>Stay connected</p>
-          {onlineConnections.map((connection) => (
-            <a href={connection.href} target="_blank" rel="noreferrer" key={connection.name}>
-              <strong>{connection.name}</strong>
-              <span>{connection.note}</span>
-            </a>
-          ))}
-        </nav>
-      </section>
-
-      <section className="visit-section section-pad" id="visit">
-        <div className="visit-heading">
-          <p className="eyebrow eyebrow-light">{content['visit.eyebrow']}</p>
-          <h2>{withBreaks(content['visit.heading'])}</h2>
-        </div>
-
+      <section className="visit-section section-pad" id="visit" aria-labelledby="visit-title">
+        <div className="visit-heading"><p className="eyebrow eyebrow-light">{content['visit.eyebrow']}</p><h2 id="visit-title">{content['visit.heading']}</h2></div>
         <div className="visit-grid">
-          <div>
-            <p className="visit-label">Reservations</p>
-            <a className="visit-primary" href={phoneHref}>{content['site.phone_display']}</a>
-            <p>{content['visit.reservations_note']}</p>
-          </div>
-          <div>
-            <p className="visit-label">Hours</p>
-            <p>
-              <strong>{content['visit.hours_open_days']}</strong><br />
-              {content['visit.hours_open_times']}
-              {toLines(content['visit.hours_extra']).map((note) => (
-                <span key={note}><br />{note}</span>
-              ))}
-            </p>
-            <p>
-              <strong>{content['visit.hours_closed_days']}</strong><br />
-              {content['visit.hours_closed_note']}
-            </p>
-          </div>
-          <div>
-            <p className="visit-label">Find us</p>
-            <address>{withBreaks(content['visit.address'])}</address>
-            <a className="text-link text-link-light" href={mapsHref} target="_blank" rel="noreferrer">
-              Open directions <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <div className="visit-actions">
-          <a className="button button-light" href={phoneHref}>Reserve by phone</a>
-          <a className="button button-outline" href={contactHref} target="_blank" rel="noreferrer">
-            Contact the restaurant
-          </a>
+          <div><p className="visit-label">Reservations</p><a className="visit-primary" href={phone}>{content['site.phone_display']}</a><p>{content['visit.reservations_note']}</p></div>
+          <div><p className="visit-label">Hours</p>{hours.map(({ days, times }) => <p key={days}><strong>{days}</strong><br />{times}</p>)}<p>{withBreaks(content['visit.hours_extra'])}</p><p><strong>{content['visit.hours_closed_days']}</strong><br />{content['visit.hours_closed_note']}</p></div>
+          <div><p className="visit-label">Find us</p><address>{withBreaks(content['visit.address'])}</address><a className="text-link text-link-light" href={content['site.maps_url']} target="_blank" rel="noreferrer">Directions <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
-
-      <footer className="site-footer">
-        <div className="footer-brand">
-          <img src="/brand/jeffs-logo.png" alt={name} />
-          <p>{content['site.footer_tagline']}</p>
-        </div>
-
-        <div className="footer-links">
-          <div>
-            <p className="visit-label">Explore</p>
-            <a href="#menus">Menus</a>
-            <a href="#story">Our story</a>
-            <a href="#spaces">The restaurant</a>
-            <a href="#visit">Visit</a>
-            <Link href="/jobs">Jobs at {content['site.wordmark_lead']}</Link>
-          </div>
-          <div>
-            <p className="visit-label">Connect</p>
-            <a href={phoneHref}>{content['site.phone_display']}</a>
-            <a href={contactHref} target="_blank" rel="noreferrer">Contact us</a>
-            {content['site.facebook_url'] ? (
-              <a href={content['site.facebook_url']} target="_blank" rel="noreferrer">Facebook ↗</a>
-            ) : null}
-            {content['site.instagram_url'] ? (
-              <a href={content['site.instagram_url']} target="_blank" rel="noreferrer">Instagram ↗</a>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} {name}</span>
-          <span>Saint Albans, Vermont</span>
-          <span>{content['site.footer_note']}</span>
-        </div>
-      </footer>
-
-      <nav className="mobile-actions" aria-label="Quick actions">
-        <a href={phoneHref}>Call &amp; reserve</a>
-        <a href={mapsHref} target="_blank" rel="noreferrer">Directions</a>
-      </nav>
+      <SiteFooter content={content} />
     </main>
   );
 }

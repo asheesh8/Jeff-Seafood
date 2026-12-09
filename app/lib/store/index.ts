@@ -10,6 +10,7 @@ type CloudflareEnv = {
   MEDIA?: R2Bucket;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
+  PARTY_INQUIRY_SECRET?: string;
 };
 
 /**
@@ -36,7 +37,7 @@ async function loadCloudflareEnv(): Promise<CloudflareEnv | null> {
 }
 
 export async function getSecret(
-  name: 'ADMIN_PASSWORD' | 'ADMIN_SESSION_SECRET',
+  name: 'ADMIN_PASSWORD' | 'ADMIN_SESSION_SECRET' | 'PARTY_INQUIRY_SECRET',
 ): Promise<string | null> {
   const env = await loadCloudflareEnv();
   const configured = env?.[name] ?? process.env[name] ?? null;

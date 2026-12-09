@@ -1,419 +1,92 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import {
-  deleteMenuAction,
-  moveMenuAction,
-  saveMenuAction,
-  seedMenusAction,
-  type ActionState,
-} from './actions';
-import type { Dish, MenuItem } from '../lib/defaults';
-import { confirmLeave, markDirty } from './dirty';
-import { preparePhoto, setInputFile } from './photo';
+import { deleteMenuAction, moveMenuAction, saveMenuAction, seedMenusAction, type ActionState } from './actions';
+import type { MenuDish, MenuItem, MenuSection } from '../lib/menu-types';
 import { Note, SaveBar, SubmitButton } from './widgets';
+import { confirmLeave, markDirty } from './dirty';
 
-export default function MenusPanel({ menus, canUpload }: { menus: MenuItem[]; canUpload: boolean }) {
-  const [editing, setEditing] = useState<string | 'new' | null>(null);
-  // Changes only when a menu is opened from the list, so the form is not reset
-  // when a brand-new menu gets its id after the first save.
-  const [formKey, setFormKey] = useState(0);
-  const open = (id: string | 'new') => {
-    setEditing(id);
-    setFormKey((key) => key + 1);
-  };
-  const [listState, listAction] = useActionState<ActionState, FormData>(
-    async (prev: ActionState, formData: FormData) => {
-      const intent = formData.get('intent');
-      if (intent === 'delete') return deleteMenuAction(prev, formData);
-      if (intent === 'seed') return seedMenusAction();
-      return moveMenuAction(prev, formData);
-    },
-    {},
-  );
-
-  const current = editing && editing !== 'new' ? menus.find((menu) => menu.id === editing) ?? null : null;
-
-  if (editing !== null) {
-    return (
-      <MenuForm
-        key={formKey}
-        menu={current}
-        canUpload={canUpload}
-        onClose={() => {
-          if (!confirmLeave()) return;
-          setEditing(null);
-          window.scrollTo({ top: 0 });
-        }}
-        onCreated={(id) => setEditing(id)}
-      />
-    );
-  }
-
-  return (
-    <>
-      <header>
-        <h2>Menus &amp; prices</h2>
-        <p>
-          The list of menus on the home page. For each menu you can <strong>type the dishes and
-          prices</strong>, or <strong>add a photo or PDF</strong> of your printed menu — or both.
-        </p>
-        <a className="admin-see" href="/#menus" target="_blank" rel="noreferrer">See this on the website ↗</a>
-      </header>
-
-      {menus.length === 0 ? (
-        <form className="admin-card admin-empty" action={listAction}>
-          <input type="hidden" name="intent" value="seed" />
-          <h3>Let’s get your menus set up</h3>
-          <p>
-            Right now the website shows six starting menus: Lunch, Dinner, Dessert, Drinks, Wine,
-            and Kids &amp; platters. Press the button to start editing them.
-          </p>
-          <SubmitButton pendingLabel="Setting up…">Start editing my menus</SubmitButton>
-          <Note state={listState} />
-        </form>
-      ) : (
-        <>
-          <div className="admin-toolbar">
-            <button type="button" className="admin-button" onClick={() => open('new')}>
-              ＋ Add a new menu
-            </button>
-            <Note state={listState} />
-          </div>
-
-          <div className="admin-list">
-            {menus.map((menu, index) => (
-              <div className="admin-item" key={menu.id}>
-                <div>
-                  <h4>
-                    {menu.title}
-                    {menu.status === 'draft' ? <span className="admin-tag">Hidden</span> : null}
-                  </h4>
-                  <p>
-                    {(() => {
-                      const count = menu.dishes?.filter((dish) => dish.kind === 'dish').length ?? 0;
-                      return count ? `${count} ${count === 1 ? 'dish' : 'dishes'} typed in` : 'No dishes typed in';
-                    })()}
-                    {menu.fileUrl ? ` · ${menu.fileType === 'application/pdf' ? 'PDF' : 'Photo'} attached` : ''}
-                  </p>
-                </div>
-                <div className="admin-item-tools">
-                  <button type="button" className="admin-button" onClick={() => open(menu.id)}>
-                    Edit
-                  </button>
-                  <form action={listAction}>
-                    <input type="hidden" name="id" value={menu.id} />
-                    <input type="hidden" name="direction" value="up" />
-                    <SubmitButton variant="quiet" pendingLabel="…" disabled={index === 0} aria-label={`Move ${menu.title} up`}>
-                      ▲ Up
-                    </SubmitButton>
-                  </form>
-                  <form action={listAction}>
-                    <input type="hidden" name="id" value={menu.id} />
-                    <input type="hidden" name="direction" value="down" />
-                    <SubmitButton
-                      variant="quiet"
-                      pendingLabel="…"
-                      disabled={index === menus.length - 1}
-                      aria-label={`Move ${menu.title} down`}
-                    >
-                      ▼ Down
-                    </SubmitButton>
-                  </form>
-                  <form
-                    action={listAction}
-                    onSubmit={(event) => {
-                      if (!confirm(`Delete the “${menu.title}” menu from your website?\n\nTip: you can hide a menu instead, from its Edit screen.`)) {
-                        event.preventDefault();
-                      }
-                    }}
-                  >
-                    <input type="hidden" name="intent" value="delete" />
-                    <input type="hidden" name="id" value={menu.id} />
-                    <SubmitButton variant="danger" pendingLabel="…">Delete</SubmitButton>
-                  </form>
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </>
-  );
+function move<T>(items: T[], index: number, direction: number): T[] {
+  const next = [...items]; const target = index + direction;
+  if (target < 0 || target >= next.length) return next;
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
 }
 
-const blankDish = (kind: Dish['kind'] = 'dish'): Dish => ({ kind, name: '', description: '', price: '' });
+export default function MenusPanel({ menus }: { menus: MenuItem[] }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [listState, listAction] = useActionState<ActionState, FormData>(
+    async (previous, data) => {
+      if (data.get('intent') === 'delete') return deleteMenuAction(previous, data);
+      if (data.get('intent') === 'seed') return seedMenusAction();
+      return moveMenuAction(previous, data);
+    }, {},
+  );
+  const current = menus.find(menu => menu.id === editing) ?? null;
+  return <>
+    <header><h2>Menus &amp; prices</h2><p>The menus guests browse on the home page. Press <strong>Edit</strong> on a menu, open a section, change a dish or price, then press the green Save button.</p><a className="admin-see" href="/#menus" target="_blank" rel="noreferrer">See this on the website ↗</a></header>
+    {editing ? <MenuForm key={editing} menu={current} onClose={() => setEditing(null)} /> : <div className="admin-actions menu-admin-top"><button className="admin-button" type="button" onClick={() => setEditing('__new')}>Add a menu</button><Note state={listState} /></div>}
+    {menus.length ? <div className="admin-list">{menus.map((menu, index) => <div className="admin-item" key={menu.id}>
+      <div><h4>{menu.title}{menu.status === 'draft' ? <span className="admin-tag">Hidden</span> : null}</h4><p>{menu.sections?.length ?? 0} sections · {menu.sections?.reduce((n, section) => n + section.dishes.length, 0) ?? 0} dishes</p></div>
+      <div className="admin-item-tools">
+        {[-1, 1].map(direction => <form action={listAction} key={direction}><input type="hidden" name="id" value={menu.id} /><input type="hidden" name="direction" value={direction < 0 ? 'up' : 'down'} /><SubmitButton variant="tiny" pendingLabel="…" disabled={direction < 0 ? index === 0 : index === menus.length - 1} aria-label={`Move ${menu.title} ${direction < 0 ? 'up' : 'down'}`}>{direction < 0 ? '↑' : '↓'}</SubmitButton></form>)}
+        <button className="admin-button admin-button-quiet admin-button-tiny" type="button" onClick={() => setEditing(menu.id)}>Edit {menu.title}</button>
+        <form action={listAction} onSubmit={event => { if (!confirm(`Remove “${menu.title}” and its dishes?`)) event.preventDefault(); }}><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={menu.id} /><SubmitButton variant="danger" pendingLabel="…">Remove</SubmitButton></form>
+      </div>
+    </div>)}</div> : <form className="admin-empty" action={listAction}><input type="hidden" name="intent" value="seed" /><p>No menus are published. Restore the imported 2026 menus or add your own.</p><SubmitButton>Restore imported menus</SubmitButton></form>}
+  </>;
+}
 
-function MenuForm({
-  menu,
-  canUpload,
-  onClose,
-  onCreated,
-}: {
-  menu: MenuItem | null;
-  canUpload: boolean;
-  onClose: () => void;
-  onCreated: (id: string) => void;
-}) {
+function MenuForm({ menu, onClose }: { menu: MenuItem | null; onClose: () => void }) {
+  const [sections, setSections] = useState<MenuSection[]>(() => structuredClone(menu?.sections ?? []));
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(menu?.sections?.[0] ? [menu.sections[0].id] : []));
   const [changed, setChanged] = useState(false);
-  const [state, action] = useActionState<ActionState, FormData>(async (prev, formData) => {
-    const result = await saveMenuAction(prev, formData);
-    if (result.ok) {
-      setChanged(false);
-      markDirty(false);
-      if (!menu && result.id) onCreated(result.id);
-    }
+  const touch = () => { setChanged(true); markDirty(true); };
+  const [state, action] = useActionState<ActionState, FormData>(async (previous, data) => {
+    const result = await saveMenuAction(previous, data);
+    if (result.ok) { setChanged(false); markDirty(false); }
+    if (result.ok && !menu) onClose();
     return result;
   }, {});
-  const [dishes, setDishes] = useState<Dish[]>(menu?.dishes?.length ? menu.dishes : [blankDish()]);
-  const [removeFile, setRemoveFile] = useState(false);
-  const [fileNote, setFileNote] = useState<{ error?: string; picked?: string }>({});
-
-  const touch = () => {
-    setChanged(true);
-    markDirty(true);
-  };
-
-
-  const updateDish = (index: number, patch: Partial<Dish>) => {
-    setDishes(dishes.map((dish, i) => (i === index ? { ...dish, ...patch } : dish)));
-    touch();
-  };
-  const moveDish = (index: number, step: number) => {
-    const target = index + step;
-    if (target < 0 || target >= dishes.length) return;
-    const next = [...dishes];
-    [next[index], next[target]] = [next[target], next[index]];
-    setDishes(next);
-    touch();
-  };
-  const removeDish = (index: number) => {
-    const dish = dishes[index];
-    if ((dish.name || dish.price) && !confirm(`Remove “${dish.name || 'this line'}” from the menu?`)) return;
-    setDishes(dishes.filter((_, i) => i !== index));
-    touch();
-  };
-  const addDish = (kind: Dish['kind']) => {
-    setDishes([...dishes, blankDish(kind)]);
-    touch();
-  };
-
-  async function onPickFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      if (file.type === 'application/pdf') {
-        if (file.size > 4 * 1024 * 1024) {
-          throw new Error('That PDF is too big (over 4 MB). Try a photo of the menu instead.');
-        }
-      } else {
-        setInputFile(event.target, await preparePhoto(file));
-      }
-      setFileNote({ picked: file.name });
-      setRemoveFile(false);
-      touch();
-    } catch (error) {
-      event.target.value = '';
-      setFileNote({ error: error instanceof Error ? error.message : 'That file could not be used.' });
-    }
-  }
-
-  return (
-    <>
-      <header>
-        <button type="button" className="admin-back" onClick={onClose}>
-          ← Back to all menus
-        </button>
-        <h2>{menu ? `${menu.title} menu` : 'Add a new menu'}</h2>
-        <p>Type each dish and its price. Use a heading to split the menu into parts, like “Appetizers” or “Entrées”.</p>
-        {menu?.dishes?.length ? (
-          <a className="admin-see" href={`/menus/${menu.id}`} target="_blank" rel="noreferrer">
-            See this menu on the website ↗
-          </a>
-        ) : null}
-      </header>
-
-      <form className="admin-card" action={action} onInput={touch}>
-        {menu ? <input type="hidden" name="id" value={menu.id} /> : null}
-        <input type="hidden" name="dishes" value={JSON.stringify(dishes)} />
-        <input type="hidden" name="remove_file" value={removeFile ? 'yes' : 'no'} />
-
-        <div className="admin-field">
-          <label htmlFor="menu-title">Menu name</label>
-          <input id="menu-title" name="title" type="text" defaultValue={menu?.title ?? ''} placeholder="For example: Dinner" required />
-        </div>
-
-        <div className="admin-field">
-          <label htmlFor="menu-blurb">One line about this menu</label>
-          <p className="admin-help">Shown under the menu name on the home page.</p>
-          <input id="menu-blurb" name="blurb" type="text" defaultValue={menu?.blurb ?? ''} />
-        </div>
-
-        <div className="admin-field">
-          <label htmlFor="menu-status">Show this menu on the website?</label>
-          <select id="menu-status" name="status" defaultValue={menu?.status ?? 'published'}>
-            <option value="published">Yes — show it</option>
-            <option value="draft">No — hide it for now</option>
-          </select>
-        </div>
-
-        <fieldset className="admin-field admin-dishes">
-          <legend className="admin-label">Dishes and prices</legend>
-          <p className="admin-help">
-            Leave the dishes empty if you only want to use a photo or PDF of the menu (below).
-          </p>
-
-          {dishes.map((dish, index) =>
-            dish.kind === 'heading' ? (
-              <div className="admin-dish admin-dish-heading" key={index}>
-                <label>
-                  <span>Heading</span>
-                  <input
-                    type="text"
-                    value={dish.name}
-                    placeholder="For example: Appetizers"
-                    onChange={(event) => updateDish(index, { name: event.target.value })}
-                  />
-                </label>
-                <DishTools index={index} count={dishes.length} onMove={moveDish} onRemove={removeDish} />
-              </div>
-            ) : (
-              <div className="admin-dish" key={index}>
-                <div className="admin-dish-fields">
-                  <label className="admin-dish-name">
-                    <span>Dish</span>
-                    <input
-                      type="text"
-                      value={dish.name}
-                      placeholder="For example: Fried Clam Plate"
-                      onChange={(event) => updateDish(index, { name: event.target.value })}
-                    />
-                  </label>
-                  <label className="admin-dish-price">
-                    <span>Price</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={dish.price}
-                      placeholder="$24"
-                      onChange={(event) => updateDish(index, { price: event.target.value })}
-                    />
-                  </label>
-                  <label className="admin-dish-desc">
-                    <span>Description (optional)</span>
-                    <input
-                      type="text"
-                      value={dish.description}
-                      placeholder="For example: Served with fries and coleslaw"
-                      onChange={(event) => updateDish(index, { description: event.target.value })}
-                    />
-                  </label>
-                </div>
-                <DishTools index={index} count={dishes.length} onMove={moveDish} onRemove={removeDish} />
-              </div>
-            ),
-          )}
-
-          <div className="admin-toolbar">
-            <button type="button" className="admin-button admin-button-quiet" onClick={() => addDish('dish')}>
-              ＋ Add a dish
-            </button>
-            <button type="button" className="admin-button admin-button-quiet" onClick={() => addDish('heading')}>
-              ＋ Add a heading
-            </button>
-          </div>
-        </fieldset>
-
-        <div className="admin-field">
-          <label htmlFor="menu-footnote">Small print at the bottom (optional)</label>
-          <input
-            id="menu-footnote"
-            name="footnote"
-            type="text"
-            defaultValue={menu?.footnote ?? ''}
-            placeholder="For example: Prices and selections may change."
-          />
-        </div>
-
-        <div className="admin-field">
-          <span className="admin-label">Photo or PDF of the printed menu (optional)</span>
-          <p className="admin-help">
-            If you have not typed any dishes, visitors see this file when they tap the menu.
-          </p>
-          {menu?.fileUrl && !removeFile ? (
-            <p className="admin-help">
-              <a href={menu.fileUrl} target="_blank" rel="noreferrer">Look at the file attached now ↗</a>{' '}
-              <button
-                type="button"
-                className="admin-button admin-button-danger"
-                onClick={() => {
-                  setRemoveFile(true);
-                  touch();
-                }}
-              >
-                Remove it
-              </button>
-            </p>
-          ) : null}
-          {removeFile ? (
-            <p className="admin-note admin-note-warn">The attached file will be removed when you save.</p>
-          ) : null}
-          <input
-            id="menu-file"
-            className="admin-visually-hidden"
-            name="file"
-            type="file"
-            accept="image/*,application/pdf"
-            disabled={!canUpload}
-            onChange={onPickFile}
-          />
-          <label htmlFor="menu-file" className="admin-button admin-button-quiet" aria-disabled={!canUpload}>
-            📄  Choose a photo or PDF
-          </label>
-          {fileNote.picked ? (
-            <p className="admin-note admin-note-warn">Chosen: {fileNote.picked}. Press Save to put it on the website.</p>
-          ) : null}
-          {fileNote.error ? <p className="admin-note admin-note-bad">{fileNote.error}</p> : null}
-        </div>
-
-        <div className="admin-field">
-          <label htmlFor="menu-link">Or send people to another web address (optional)</label>
-          <p className="admin-help">Only used when there are no dishes and no file.</p>
-          <input id="menu-link" name="link_url" type="url" defaultValue={menu?.linkUrl ?? ''} />
-        </div>
-
-        <SaveBar state={state} changed={changed} label={menu ? 'Save this menu' : 'Add this menu'}>
-          <button type="button" className="admin-button admin-button-quiet" onClick={onClose}>
-            Back to all menus
-          </button>
-        </SaveBar>
-      </form>
-    </>
-  );
-}
-
-function DishTools({
-  index,
-  count,
-  onMove,
-  onRemove,
-}: {
-  index: number;
-  count: number;
-  onMove: (index: number, step: number) => void;
-  onRemove: (index: number) => void;
-}) {
-  return (
-    <div className="admin-dish-tools">
-      <button type="button" className="admin-button admin-button-quiet" disabled={index === 0} onClick={() => onMove(index, -1)} aria-label="Move up">
-        ▲
-      </button>
-      <button type="button" className="admin-button admin-button-quiet" disabled={index === count - 1} onClick={() => onMove(index, 1)} aria-label="Move down">
-        ▼
-      </button>
-      <button type="button" className="admin-button admin-button-danger" onClick={() => onRemove(index)}>
-        Remove
-      </button>
-    </div>
-  );
+  const edit = (change: (current: MenuSection[]) => MenuSection[]) => { touch(); setSections(change); };
+  const close = () => { if (confirmLeave()) { markDirty(false); onClose(); } };
+  const updateSection = (id: string, changes: Partial<MenuSection>) => edit(current => current.map(section => section.id === id ? { ...section, ...changes } : section));
+  const updateDish = (sectionId: string, dishId: string, changes: Partial<MenuDish>) => edit(current => current.map(section => section.id === sectionId ? { ...section, dishes: section.dishes.map(dish => dish.id === dishId ? { ...dish, ...changes } : dish) } : section));
+  return <form className="admin-card menu-editor" action={action} onInput={touch}>
+    <h3>{menu ? `Edit ${menu.title}` : 'Add a menu'}</h3>
+    {menu ? <input type="hidden" name="id" value={menu.id} /> : null}
+    <input type="hidden" name="sections" value={JSON.stringify(sections)} />
+    <div className="admin-row"><div className="admin-field"><label htmlFor="menu-title">Menu name</label><input id="menu-title" name="title" defaultValue={menu?.title ?? ''} required maxLength={120} /></div><div className="admin-field"><label htmlFor="menu-status">Show menu</label><select id="menu-status" name="status" defaultValue={menu?.status ?? 'published'}><option value="published">Show on the website</option><option value="draft">Hide for now</option></select></div></div>
+    <div className="admin-field"><label htmlFor="menu-blurb">Menu description</label><textarea id="menu-blurb" name="blurb" defaultValue={menu?.blurb ?? ''} maxLength={500} rows={2} /></div>
+    <div className="admin-field"><label htmlFor="menu-note">Service notes (optional)</label><textarea id="menu-note" name="note" defaultValue={menu?.note ?? ''} maxLength={2000} rows={3} /></div>
+    <h3>Sections &amp; dishes</h3><p className="admin-help">Open a section to edit its dishes. Prices can include sizes or “Market price.” Hide a dish when it is unavailable.</p>
+    {sections.map((section, sectionIndex) => <details className="menu-section-editor" key={section.id} open={expanded.has(section.id)} onToggle={event => {
+      const open = event.currentTarget.open;
+      setExpanded(current => {
+        if (current.has(section.id) === open) return current;
+        const next = new Set(current);
+        if (open) next.add(section.id); else next.delete(section.id);
+        return next;
+      });
+    }}>
+      <summary>{section.title || 'New section'} <span>{section.dishes.length} dishes{section.status === 'draft' ? ' · Hidden' : ''}</span></summary>
+      <div className="menu-section-editor-body">
+        <div className="admin-row"><div className="admin-field"><label htmlFor={section.id + '-title'}>Section name</label><input id={section.id + '-title'} value={section.title} onChange={event => updateSection(section.id, { title: event.target.value })} required maxLength={120} /></div><div className="admin-field"><label htmlFor={section.id + '-status'}>Show section</label><select id={section.id + '-status'} value={section.status} onChange={event => updateSection(section.id, { status: event.target.value as MenuSection['status'] })}><option value="published">Show on the website</option><option value="draft">Hide for now</option></select></div></div>
+        <div className="admin-field"><label htmlFor={section.id + '-note'}>Section note (optional)</label><textarea id={section.id + '-note'} value={section.note} onChange={event => updateSection(section.id, { note: event.target.value })} maxLength={2000} rows={2} /></div>
+        <div className="menu-edit-tools"><button type="button" className="admin-button admin-button-quiet admin-button-tiny" disabled={sectionIndex === 0} aria-label={'Move ' + section.title + ' section up'} onClick={() => edit(current => move(current, sectionIndex, -1))}>↑ Section</button><button type="button" className="admin-button admin-button-quiet admin-button-tiny" disabled={sectionIndex === sections.length - 1} aria-label={'Move ' + section.title + ' section down'} onClick={() => edit(current => move(current, sectionIndex, 1))}>↓ Section</button><button type="button" className="admin-button admin-button-danger admin-button-tiny" onClick={() => { if (confirm('Remove this section and its dishes? Save the menu to apply.')) edit(current => current.filter(item => item.id !== section.id)); }}>Remove section</button></div>
+        {section.dishes.map((dish, dishIndex) => <fieldset className="dish-editor" key={dish.id}><legend>{dish.name || 'New dish'}</legend>
+          <div className="admin-row"><div className="admin-field"><label htmlFor={section.id + dish.id + '-name'}>Dish name</label><input id={section.id + dish.id + '-name'} value={dish.name} onChange={event => updateDish(section.id, dish.id, { name: event.target.value })} required maxLength={160} /></div><div className="admin-field"><label htmlFor={section.id + dish.id + '-price'}>Price</label><input id={section.id + dish.id + '-price'} value={dish.price} onChange={event => updateDish(section.id, dish.id, { price: event.target.value })} maxLength={100} placeholder="$18 or Market price" /></div></div>
+          <div className="admin-field"><label htmlFor={section.id + dish.id + '-description'}>Dish description</label><textarea id={section.id + dish.id + '-description'} value={dish.description} onChange={event => updateDish(section.id, dish.id, { description: event.target.value })} maxLength={1500} rows={2} /></div>
+          <div className="menu-edit-tools"><label className="dish-visibility"><input type="checkbox" checked={dish.status === 'published'} onChange={event => updateDish(section.id, dish.id, { status: event.target.checked ? 'published' : 'draft' })} /> Show dish</label><button type="button" className="admin-button admin-button-quiet admin-button-tiny" disabled={dishIndex === 0} aria-label={'Move ' + dish.name + ' up'} onClick={() => updateSection(section.id, { dishes: move(section.dishes, dishIndex, -1) })}>↑</button><button type="button" className="admin-button admin-button-quiet admin-button-tiny" disabled={dishIndex === section.dishes.length - 1} aria-label={'Move ' + dish.name + ' down'} onClick={() => updateSection(section.id, { dishes: move(section.dishes, dishIndex, 1) })}>↓</button><button type="button" className="admin-button admin-button-danger admin-button-tiny" onClick={() => updateSection(section.id, { dishes: section.dishes.filter(item => item.id !== dish.id) })}>Remove dish</button></div>
+        </fieldset>)}
+        <button type="button" className="admin-button admin-button-quiet" onClick={() => updateSection(section.id, { dishes: [...section.dishes, { id: crypto.randomUUID(), name: '', description: '', price: '', status: 'published' }] })}>Add dish to {section.title || 'section'}</button>
+      </div>
+    </details>)}
+    <button type="button" className="admin-button admin-button-quiet" onClick={() => {
+      const id = crypto.randomUUID();
+      edit(current => [...current, { id, title: '', note: '', status: 'published', dishes: [] }]);
+      setExpanded(current => new Set(current).add(id));
+    }}>Add section</button>
+    <SaveBar state={state} changed={changed} label={menu ? 'Save this menu' : 'Add this menu'}><button className="admin-button admin-button-quiet" type="button" onClick={close}>Close editor</button></SaveBar>
+  </form>;
 }

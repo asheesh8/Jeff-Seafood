@@ -33,6 +33,16 @@ export default function HowTo() {
         <h3>Common jobs</h3>
 
         <details>
+          <summary>Someone asked about a party. Where is it?</summary>
+          <p>
+            Press <strong>Party requests</strong>. Every request sent from the Events &amp; Catering
+            page is listed there with the guest’s phone number and email. Call or email them back to
+            arrange it. A request is not a booking until you confirm it with the guest, and no email
+            is sent to you automatically, so check this box now and then.
+          </p>
+        </details>
+
+        <details>
           <summary>We are closed for a holiday. How do I tell people?</summary>
           <p>
             Press <strong>Notice at the top</strong>. Tick “Show the notice on the website”, type
@@ -45,12 +55,13 @@ export default function HowTo() {
           <summary>How do I change a price or add a dish?</summary>
           <p>
             Press <strong>Menus &amp; prices</strong>, then <strong>Edit</strong> next to the menu.
-            Change the price in its box, or press <strong>Add a dish</strong> at the bottom of the
-            list. Press the green <strong>Save this menu</strong> button when you are done.
+            Open the section (for example “Appetizers”), change the price in its box, or press
+            <strong> Add dish</strong> at the bottom of the section. Press the green
+            <strong> Save this menu</strong> button when you are done.
           </p>
           <p>
-            Use <strong>Add a heading</strong> to split a menu into parts like “Appetizers” and
-            “Entrées”. The ▲ and ▼ buttons move a dish up or down.
+            The arrows move a dish or section up or down. When a dish is not available, untick
+            “Show dish” instead of deleting it, and tick it again when it is back.
           </p>
         </details>
 

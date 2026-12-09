@@ -10,14 +10,14 @@ Workers**. Same code, same data shape; only the storage driver differs.
 ## Deploying to Vercel
 
 1. **Import the repo** at [vercel.com/new](https://vercel.com/new) — pick
-   `asheesh8/Jeff-Seafood`. `vercel.json` pins the framework to Next.js, so no
+   `terrijambo/jeff-seafood`. `vercel.json` pins the framework to Next.js, so no
    build settings need changing. (The repo also contains a `vite.config.ts` for
    the Cloudflare target; without that pin Vercel could mistake this for a Vite
    app.)
 
 2. **Add a Blob store.** Project → Storage → Create → Blob. Vercel injects
    `BLOB_READ_WRITE_TOKEN` automatically. This holds both the content document
-   and the uploaded menu files.
+   and uploaded website photos. Menu dishes and prices are structured content.
 
 3. **Redeploy** so the Blob token is picked up.
 
@@ -75,7 +75,8 @@ Everything editable lives in one document at `site/data.json`:
 ```jsonc
 {
   "content": { "announcement.text": "…" },  // only keys that differ from default
-  "menus":   [ { "id": "lunch", "fileUrl": "…", "sortOrder": 1, … } ],
+  "menus":   [ { "id": "lunch", "sections": [ … ], "sortOrder": 1, … } ],
+  "menusInitialized": true,
   "jobs":    [ … ],
   "updatedAt": "2026-09-19T12:36:55.937Z"
 }
@@ -131,8 +132,7 @@ applicants who are not Gmail users.
 
 ## Uploads
 
-Menu files and photos are stored under a content-addressed key (a hash of the
-file), so replacing one produces a new URL instead of a stale cached copy.
+Website photos are stored under a content-addressed key (a hash of the file), so replacing one produces a new URL instead of a stale cached copy. Menu dishes and prices are saved directly in the content document.
 
 Limits: 4 MB after in-browser resizing, and JPG / PNG / WEBP / GIF / AVIF / PDF only.
 
@@ -145,17 +145,29 @@ wording** button.
 
 Everything on the public site is editable:
 
-- **Menus & prices** — each menu can have typed dishes (name, description,
-  price, plus headings like "Appetizers") which get their own page at
-  `/menus/<id>`, and/or an attached photo or PDF, and/or an outside link.
-  Priority when a visitor taps a menu: typed dishes → file → link.
+- **Menus & prices** — the interactive menu on the home page. Each menu has
+  sections (e.g. "Appetizers") and dishes with a name, description, price
+  (free text, so "Market price" works) and a show/hide switch. Menu and section
+  notes cover sides, supplements and service notices.
+- **Party requests** — requests from the Events & Catering form (see below).
 - **Notice at the top**, **Opening hours** (also drives the hours in the hero),
   **Phone, address & links** (the `tel:` link is derived from the phone number
   as typed), **Job openings**.
-- Every home-page section: hero, welcome, menu wording, story and timeline,
-  parties & catering, the three restaurant photos, awards & review links.
-- Jobs page wording and photo, the email that receives applications, the
-  restaurant name, footer and Google description.
+- Home page: hero, menu section wording and framed food photo, the two
+  "more at Jeff's" panels and the Visit heading.
+- Our Story page, Events & Catering page, Jobs page wording and photo, the
+  email that receives applications, the restaurant name, footer and Google
+  description. Google review excerpts (`app/lib/reviews.ts`) stay in code.
+
+## Interactive menus
+
+The homepage shows Lunch, Dinner, and Dessert menus imported from the official 2026 PDFs. Customers can switch menus, filter sections, and search names and ingredients without leaving the homepage.
+
+Open **Menus & prices** and select **Edit Lunch**, **Edit Dinner**, or **Edit Dessert**. Open a section to edit dishes. Add sections or dishes, edit names, prices and descriptions, use arrows to reorder, and turn visibility off for unavailable items. Save the menu to apply changes. Menu and section notes support side options, supplements, and service notices. Prices are text, so sizes and market prices are supported.
+
+Imported menus are editable immediately. Legacy records with matching IDs receive the corresponding imported sections until staff save changes. Removing every menu shows an update message; it does not restore defaults. Use **Restore imported menus** when the list is empty to deliberately restore the source data. Historical uploaded files and external URLs are retained for compatibility but are not used by the interactive menu.
+
+## Editor internals
 
 Field definitions live in `CONTENT_GROUPS` (`app/lib/defaults.ts`); add a field
 there and it appears in the editor. Field types: `text`, `textarea`, `lines`,
@@ -173,6 +185,16 @@ are refused with a friendly message.
 
 Sessions last 30 days so the owner is not asked for the password every visit.
 
+## Party inquiries
+
+The Events & Catering form saves requests into **Party requests** in `/admin`. Each request includes contact details, preferred date and time, estimated guests, occasion, and a message. Staff contact the guest to arrange the booking; no email notification or automatic confirmation is sent.
+
+Production requires both a real `ADMIN_PASSWORD` and a stable, random `PARTY_INQUIRY_SECRET`, plus working content storage. Set these as environment variables on Vercel or secret bindings on Cloudflare before launch. Without them, the form gives guests the restaurant phone number instead of accepting a request.
+
+Guest details are encrypted with AES-GCM before entering the shared storage document. Keep a secure backup of `PARTY_INQUIRY_SECRET`; changing it makes existing inquiries unreadable. It is independent of the admin password, so changing staff sign-in details does not lose inquiries. The local development key lives in ignored `.data/party-inquiry.key` and must stay private. The public upload endpoint serves only generated menu and photo files.
+
+Jobs can be edited, hidden, or removed. Removing the last saved position leaves the public page with no current openings; it does not restore the built-in jobs. The admin offers a button to restore the default postings deliberately.
+
 ## Worth knowing
 
 - `/admin` is `noindex, nofollow`, but it is not hidden — anyone who finds the
@@ -180,7 +202,6 @@ Sessions last 30 days so the owner is not asked for the password every visit.
 - There is no rate limiting on sign-in, only a 400 ms delay on a wrong password.
   Make the real password long. If this needs hardening, a counter keyed by IP in
   the same document is the natural next step.
-- Deleting a menu removes it from the document but leaves its file in storage.
-  Harmless, but a periodic sweep would be tidy.
+- Deleting a menu removes its sections and dishes. Historical uploaded files remain in storage.
 - Vercel Blob is a public store: anyone with the URL of an uploaded menu can
   read it. That is the same exposure as any file linked from the site.

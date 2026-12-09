@@ -1,8 +1,11 @@
+import { IMPORTED_MENUS } from './menu-data';
+export type { MenuItem } from './menu-types';
+
 // The single source of truth for every editable string and image on the site.
 //
-// These values are what the site rendered before the admin panel existed.
-// Anything the owners save in /admin is layered on top of this map at render
-// time, so an empty (or unconfigured) store still produces the finished site.
+// Anything the owners save in /admin is layered on top of these defaults at
+// render time, so an empty (or unconfigured) store still produces the finished
+// site.
 
 export type FieldType = 'text' | 'textarea' | 'lines' | 'image' | 'toggle' | 'rows';
 
@@ -66,9 +69,11 @@ export const CONTENT_GROUPS: GroupDef[] = [
     anchor: '/#visit',
     area: 'weekly',
     fields: [
-      { key: 'visit.hours_open_days', label: 'Days you are open', type: 'text', help: 'For example: Tuesday—Saturday' },
-      { key: 'visit.hours_open_times', label: 'Times you are open', type: 'text', help: 'For example: 11:00 AM—8:30 PM' },
-      { key: 'visit.hours_extra', optional: true, label: 'Extra notes about hours', type: 'lines', help: 'One note per line. For example: Lounge 4:00 PM—close' },
+      { key: 'visit.hours_open_days', label: 'Days you are open', type: 'text', help: 'For example: Tuesday–Thursday' },
+      { key: 'visit.hours_open_times', label: 'Times you are open on those days', type: 'text', help: 'For example: 11:00 AM–8:30 PM' },
+      { key: 'visit.hours_second_days', optional: true, label: 'More open days with different times (optional)', type: 'text', help: 'For example: Friday–Saturday. Leave this and the next box empty if every open day has the same hours.' },
+      { key: 'visit.hours_second_times', optional: true, label: 'Times you are open on those days (optional)', type: 'text', help: 'For example: 11:00 AM–9:00 PM' },
+      { key: 'visit.hours_extra', optional: true, label: 'Extra notes about hours', type: 'lines', help: 'One note per line. For example: Lounge: 3:00 PM–close' },
       { key: 'visit.hours_closed_days', label: 'Days you are closed', type: 'text', help: 'For example: Sunday & Monday' },
       { key: 'visit.hours_closed_note', label: 'Word shown under the closed days', type: 'text', help: 'Usually just “Closed”.' },
     ],
@@ -77,7 +82,7 @@ export const CONTENT_GROUPS: GroupDef[] = [
     id: 'contact',
     label: 'Phone, address & links',
     summary: 'Phone number, address, Facebook and more',
-    blurb: 'How guests reach you. The phone number is used on every “Call” and “Reserve” button.',
+    blurb: 'How guests reach you. The phone number is used on every “Call to reserve” button.',
     anchor: '/#visit',
     area: 'weekly',
     fields: [
@@ -85,10 +90,9 @@ export const CONTENT_GROUPS: GroupDef[] = [
       { key: 'visit.address', label: 'Address', type: 'lines', help: 'One line per line of the address.' },
       { key: 'visit.reservations_note', label: 'Reservations note', type: 'textarea' },
       { key: 'site.maps_url', label: '“Directions” web address (Google Maps)', type: 'text' },
-      { key: 'site.contact_url', label: '“Contact us” web address', type: 'text' },
-      { key: 'site.facebook_url', optional: true, label: 'Facebook page address', type: 'text' },
-      { key: 'site.instagram_url', optional: true, label: 'Instagram page address', type: 'text' },
-      { key: 'site.tripadvisor_url', optional: true, label: 'Tripadvisor page address', type: 'text' },
+      { key: 'site.reviews_url', label: 'Google reviews web address', type: 'text' },
+      { key: 'site.facebook_url', label: 'Facebook page address', type: 'text' },
+      { key: 'site.instagram_url', label: 'Instagram page address', type: 'text' },
     ],
   },
   {
@@ -103,106 +107,70 @@ export const CONTENT_GROUPS: GroupDef[] = [
       { key: 'hero.eyebrow', optional: true, label: 'Small line above the headline', type: 'text' },
       { key: 'hero.title', label: 'Headline', type: 'lines', help: 'Press Enter to start a new line.' },
       { key: 'hero.intro', label: 'Sentence under the headline', type: 'textarea' },
-      { key: 'hero.cta_label', label: 'Button words', type: 'text' },
-      { key: 'hero.location', optional: true, label: 'Address line in the corner', type: 'text' },
-    ],
-  },
-  {
-    id: 'welcome',
-    label: 'Welcome',
-    summary: 'The introduction just below the top photo',
-    blurb: 'The short introduction right after the big photo.',
-    anchor: '/#welcome',
-    area: 'home',
-    fields: [
-      { key: 'welcome.eyebrow', label: 'Small line above the heading', type: 'text' },
-      { key: 'welcome.heading', label: 'Heading', type: 'lines', help: 'Press Enter to start a new line.' },
-      { key: 'welcome.body', label: 'Paragraph', type: 'textarea' },
-      { key: 'welcome.link_label', label: 'Link words', type: 'text' },
-      { key: 'welcome.proof', optional: true, label: 'Three quick facts', type: 'rows', columns: ['Big word', 'Small words'], addLabel: 'Add a fact' },
+      { key: 'hero.cta_label', label: 'Button words', type: 'text', help: 'The button takes guests down to the menus.' },
     ],
   },
   {
     id: 'menus-text',
     label: 'Menu section wording',
-    summary: 'Heading, paragraph and food photo beside the menus',
-    blurb: 'The words and photo around the list of menus. To change the menus themselves and their prices, use “Menus & prices”.',
+    summary: 'Heading, sentence and the framed food photo',
+    blurb: 'The words and the framed photo around the menus on the home page. To change dishes and prices, use “Menus & prices”.',
     anchor: '/#menus',
     area: 'home',
     fields: [
       { key: 'menus.eyebrow', label: 'Small line above the heading', type: 'text' },
-      { key: 'menus.heading', label: 'Heading', type: 'lines', help: 'Press Enter to start a new line.' },
-      { key: 'menus.body', label: 'Paragraph', type: 'textarea' },
-      { key: 'menus.note', optional: true, label: 'Small note', type: 'textarea' },
-      { key: 'menus.image', label: 'Food photo', type: 'image', altKey: 'menus.image_alt', help: 'A tall (portrait) photo works best.' },
-      { key: 'menus.caption_label', optional: true, label: 'Photo caption — small line', type: 'text' },
-      { key: 'menus.caption_text', optional: true, label: 'Photo caption — sentence', type: 'text' },
-      { key: 'menus.button_label', label: 'Button under the photo — words', type: 'text' },
-      { key: 'site.menus_url', label: 'Button under the photo — web address', type: 'text', optional: true, help: 'Where the button goes. Leave it empty to hide the button.' },
+      { key: 'menus.heading', label: 'Heading', type: 'text' },
+      { key: 'menus.body', label: 'Sentence beside the heading', type: 'textarea' },
+      { key: 'menus.image', label: 'Food photo (shown in a frame beside the dishes)', type: 'image', altKey: 'menus.image_alt', help: 'A tall (portrait) photo works best.' },
+    ],
+  },
+  {
+    id: 'home-more',
+    label: 'Lower home page',
+    summary: 'The Our Story and Events boxes, and the Visit heading',
+    blurb: 'The two boxes below the menus that lead to the Our Story and Events & Catering pages, and the heading over your hours and address.',
+    anchor: '/#visit',
+    area: 'home',
+    fields: [
+      { key: 'home.story_eyebrow', label: 'Our Story box — small line', type: 'text' },
+      { key: 'home.story_heading', label: 'Our Story box — heading', type: 'text' },
+      { key: 'home.story_text', label: 'Our Story box — sentence', type: 'textarea' },
+      { key: 'home.story_link', label: 'Our Story box — link words', type: 'text' },
+      { key: 'home.gather_eyebrow', label: 'Events box — small line', type: 'text' },
+      { key: 'home.gather_heading', label: 'Events box — heading', type: 'text' },
+      { key: 'home.gather_link', label: 'Events box — link words', type: 'text', help: 'The paragraph in this box is the same one on the Events & Catering page.' },
+      { key: 'visit.eyebrow', label: 'Visit section — small line', type: 'text' },
+      { key: 'visit.heading', label: 'Visit section — heading', type: 'text' },
     ],
   },
   {
     id: 'story',
-    label: 'Our story',
-    summary: 'The history of the restaurant and its timeline',
-    blurb: 'The history section with the storefront photo and the timeline of years.',
-    anchor: '/#story',
-    area: 'home',
+    label: 'Our Story page',
+    summary: 'The history of the restaurant and its photo',
+    blurb: 'The Our Story page: the heading, the storefront photo and the two paragraphs of history.',
+    anchor: '/our-story',
+    area: 'other',
     fields: [
+      { key: 'story.heading', label: 'Heading', type: 'textarea' },
       { key: 'story.image', label: 'Photo', type: 'image', altKey: 'story.image_alt' },
-      { key: 'story.stamp', optional: true, label: 'Words on the photo badge', type: 'lines' },
-      { key: 'story.eyebrow', label: 'Small line above the heading', type: 'text' },
-      { key: 'story.heading', label: 'Heading', type: 'lines' },
+      { key: 'story.image_caption', optional: true, label: 'Photo caption', type: 'text' },
       { key: 'story.lede', label: 'First paragraph (larger)', type: 'textarea' },
       { key: 'story.body', label: 'Second paragraph', type: 'textarea' },
-      { key: 'story.timeline', optional: true, label: 'Timeline', type: 'rows', columns: ['Year', 'What happened'], addLabel: 'Add a year' },
     ],
   },
   {
     id: 'gather',
-    label: 'Parties & catering',
-    summary: 'The Lounge, group dining and catering',
-    blurb: 'The large photo section about private parties, group dining and catering.',
-    anchor: '/#spaces',
-    area: 'home',
+    label: 'Events & Catering page',
+    summary: 'Parties, group dining and catering',
+    blurb: 'The Events & Catering page: the photo, the paragraph about parties and catering, and the words above the request form.',
+    anchor: '/parties',
+    area: 'other',
     fields: [
-      { key: 'gather.image', label: 'Big background photo', type: 'image', altKey: 'gather.image_alt' },
-      { key: 'gather.eyebrow', label: 'Small line above the heading', type: 'text' },
-      { key: 'gather.heading', label: 'Heading', type: 'lines' },
-      { key: 'gather.body', label: 'Paragraph', type: 'textarea' },
-      { key: 'gather.cta_label', label: 'Button words', type: 'text', help: 'The button calls the restaurant phone.' },
-    ],
-  },
-  {
-    id: 'spaces',
-    label: 'Restaurant photos',
-    summary: 'The three photos of the dining room, food and Lounge',
-    blurb: 'The “Inside Jeff’s” section with three photos and their captions.',
-    anchor: '/#spaces',
-    area: 'home',
-    fields: [
-      { key: 'spaces.eyebrow', label: 'Small line above the heading', type: 'text' },
-      { key: 'spaces.heading', label: 'Heading', type: 'lines' },
-      { key: 'spaces.body', label: 'Paragraph', type: 'textarea' },
-      { key: 'spaces.one_image', label: 'First photo (the large one)', type: 'image', altKey: 'spaces.one_alt' },
-      { key: 'spaces.one_caption', label: 'First photo caption', type: 'text' },
-      { key: 'spaces.two_image', label: 'Second photo', type: 'image', altKey: 'spaces.two_alt' },
-      { key: 'spaces.two_caption', label: 'Second photo caption', type: 'text' },
-      { key: 'spaces.three_image', label: 'Third photo', type: 'image', altKey: 'spaces.three_alt' },
-      { key: 'spaces.three_caption', label: 'Third photo caption', type: 'text' },
-    ],
-  },
-  {
-    id: 'awards',
-    label: 'Awards & reviews',
-    summary: 'VermontBiz awards and review links',
-    blurb: 'The awards list and the “Stay connected” links near the bottom of the home page.',
-    anchor: '/#recognition',
-    area: 'home',
-    fields: [
-      { key: 'awards.heading', label: 'Heading', type: 'text' },
-      { key: 'awards.body', label: 'Paragraph', type: 'textarea' },
-      { key: 'awards.list', optional: true, label: 'Awards', type: 'rows', columns: ['Award name', 'Winning years', 'Link words', 'Link web address'], addLabel: 'Add an award' },
+      { key: 'gather.heading', label: 'Heading', type: 'text' },
+      { key: 'gather.body', label: 'Paragraph', type: 'textarea', help: 'This paragraph also shows on the home page.' },
+      { key: 'gather.image', label: 'Photo', type: 'image', altKey: 'gather.image_alt' },
+      { key: 'gather.form_heading', label: 'Heading above the request form', type: 'text' },
+      { key: 'gather.form_body', label: 'Sentence above the request form', type: 'textarea' },
     ],
   },
   {
@@ -219,7 +187,7 @@ export const CONTENT_GROUPS: GroupDef[] = [
       { key: 'jobs.image', label: 'Photo', type: 'image', altKey: 'jobs.image_alt' },
       { key: 'jobs.image_caption', optional: true, label: 'Photo caption', type: 'text' },
       { key: 'jobs.openings_note', optional: true, label: 'Note above the openings', type: 'textarea', help: 'For example, benefits and the days you are closed.' },
-      { key: 'jobs.empty_note', label: 'Message when there are no openings', type: 'textarea' },
+      { key: 'jobs.empty_note', label: 'Message when there are no openings', type: 'textarea', help: 'Your phone number is added after it automatically.' },
     ],
   },
   {
@@ -233,7 +201,6 @@ export const CONTENT_GROUPS: GroupDef[] = [
       { key: 'site.name', label: 'Restaurant name', type: 'text' },
       { key: 'site.wordmark_lead', label: 'Name in the top-left corner — large word', type: 'text' },
       { key: 'site.wordmark_small', label: 'Name in the top-left corner — small word', type: 'text' },
-      { key: 'site.footer_tagline', label: 'Sentence beside the logo at the bottom', type: 'textarea' },
       { key: 'site.footer_note', optional: true, label: 'Small note at the very bottom', type: 'text' },
       { key: 'site.seo_description', label: 'Description for Google', type: 'textarea', help: 'One or two sentences. Google may show this under your name in search results.' },
     ],
@@ -246,93 +213,57 @@ export const DEFAULT_CONTENT: Record<string, string> = {
   'announcement.link_label': '',
   'announcement.link_url': '',
 
-  'hero.image': '/media/dining-room.jpg',
-  'hero.eyebrow': 'From the coast to Taylor Park',
-  'hero.title': 'Ocean fresh.\nVermont rooted.',
-  'hero.intro':
-    'Fresh seafood, steaks, pasta, and local ingredients—served in the heart of historic downtown Saint Albans.',
-  'hero.cta_label': 'Explore the menus',
-  'hero.location': '65 North Main · Saint Albans, Vermont',
+  'hero.image': '/media/main-bar.webp',
+  'hero.eyebrow': 'From the Coast to Taylor Park',
+  'hero.title': 'Jeff’s\nSeafood',
+  'hero.intro': 'Fresh seafood, steaks, pasta, and local ingredients—served in the heart of historic downtown Saint Albans.',
+  'hero.cta_label': 'View menus',
 
-  'welcome.eyebrow': 'A Saint Albans institution',
-  'welcome.heading': 'A welcoming table,\nset for every palate.',
-  'welcome.body':
-    'What began as a roadside seafood truck grew into a downtown gathering place known for fresh catch, warm service, and an easygoing dining room beside Taylor Park.',
-  'welcome.link_label': 'Meet Jeff’s',
-  'welcome.proof': '1979 | The story begins\nLocal | Farms & vendors\nLunch | Through dinner',
+  'menus.eyebrow': 'From the kitchen & bar',
+  'menus.heading': 'Menus',
+  'menus.body': 'Seafood, steaks, pasta, and seasonal specials. Browse our menus before you visit.',
+  'menus.image': '/media/lobster-roll.webp',
+  'menus.image_alt': 'A Maine-style lobster roll and fries on a white plate at Jeff’s Seafood.',
 
-  'menus.eyebrow': 'Lunch, dinner & the lounge',
-  'menus.heading': 'Come hungry.\nChoose slowly.',
-  'menus.body':
-    'Seafood may lead the menu, but it is only the beginning. Jeff’s serves steaks, chicken, pasta, salads, and nightly specials, with local ingredients whenever possible.',
-  'menus.note':
-    'View the current lunch and dinner menus online. Selections and prices may change; call for nightly specials.',
-  'menus.image': '/media/shrimp-scampi.jpg',
-  'menus.image_alt': 'Shrimp scampi served over pasta at Jeff’s Seafood.',
-  'menus.caption_label': 'From the kitchen',
-  'menus.caption_text': 'Fresh seafood and familiar favorites, prepared to order.',
+  'home.story_eyebrow': 'Since 1979',
+  'home.story_heading': 'Our Story',
+  'home.story_text': 'A roadside seafood truck. A market and deli. A restaurant beside Taylor Park.',
+  'home.story_link': 'Read our story',
+  'home.gather_eyebrow': 'Gather at Jeff’s',
+  'home.gather_heading': 'Events & Catering',
+  'home.gather_link': 'Explore Events & Catering',
 
-  'menus.button_label': 'View lunch & dinner menus',
-
-  'story.image': '/media/restaurant-exterior.jpg',
-  'story.image_alt': 'Jeff’s restaurant storefront on North Main Street in downtown Saint Albans.',
-  'story.stamp': 'Downtown\nSaint Albans',
-  'story.eyebrow': 'Since the first fresh catch',
   'story.heading': 'From a roadside truck to a downtown landmark.',
-  'story.lede':
-    'Jeff’s began in 1979 as a seafood truck selling fresh catch three times a week. Demand led to a market and deli, then to the restaurant at 65 North Main Street in 1989.',
-  'story.body':
-    'James and Kelli Jehle, who joined the Jeff’s team in 2018, purchased the restaurant in 2025. They carry its next chapter forward after Katie Walsh’s decade of ownership, keeping the focus on thoughtful food and warm local service.',
-  'story.timeline':
-    '1979 | Roadside seafood truck\n1989 | Restaurant opens here\n2015 | Katie takes the helm\n2025 | James & Kelli take the helm',
+  'story.image': '/media/restaurant-exterior.webp',
+  'story.image_alt': 'The front of Jeff’s Seafood on North Main Street, with flower planters and outdoor tables.',
+  'story.image_caption': '65 North Main Street · Saint Albans, Vermont',
+  'story.lede': 'Jeff’s began in 1979 as a roadside seafood truck, selling fresh catch three times a week. It grew into a market and deli, then opened as a restaurant at 65 North Main Street in 1989.',
+  'story.body': 'Today, Jeff’s is a gathering place beside Taylor Park in historic downtown Saint Albans. Seafood remains at the heart of the menu, alongside steaks, chicken, pasta, and seasonal specials.',
 
-  'gather.image': '/media/lounge.jpg',
-  'gather.image_alt': 'The brick-walled Lounge at Jeff’s with its bar and gathering tables.',
-  'gather.eyebrow': 'Gather at Jeff’s',
-  'gather.heading': 'Dinner for two.\nA room for fourteen.\nOr the whole affair.',
-  'gather.body':
-    'The Lounge, group dining, and full-service catering give every kind of gathering a place at the table—from a simple luncheon to a special celebration.',
-  'gather.cta_label': 'Plan it with us',
-
-  'spaces.eyebrow': 'Inside Jeff’s',
-  'spaces.heading': 'A room for the\nway you’re dining.',
-  'spaces.body':
-    'Lunch near the windows. Dinner beneath warm lights. A cocktail against old brick. Jeff’s can feel easygoing or occasion-worthy—often at the same table.',
-  'spaces.one_image': '/media/dining-room.jpg',
-  'spaces.one_caption': 'Main dining room',
-  'spaces.one_alt': 'The warm main dining room with wooden booths and tables.',
-  'spaces.two_image': '/media/shrimp-scampi.jpg',
-  'spaces.two_caption': 'From the kitchen',
-  'spaces.two_alt': 'Shrimp scampi served over pasta.',
-  'spaces.three_image': '/media/lounge.jpg',
-  'spaces.three_caption': 'The Lounge',
-  'spaces.three_alt': 'The Lounge at Jeff’s, framed by historic brick walls.',
-
-  'awards.heading': 'Recognized in Vermont. Recommended by travelers.',
-  'awards.body':
-    'VermontBiz readers have recognized Jeff’s for business lunches, dinners, and gatherings across Franklin, Grand Isle, and Addison counties.',
-  'awards.list': [
-    'Best Restaurant for Business Lunch | 2017, 2018, 2019, 2020, 2022, 2024, 2025 | View 2025 winners | https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
-    'Best Restaurant for Business Dinner | 2018, 2019, 2021, 2023, 2024, 2026 | View 2026 winners | https://vermontbiz.com/news/2026/may/18/2026-best-business-vermont-recipients-announced',
-    'Best Small/Medium Venue for Meetings & Events | 2025 | View 2025 winners | https://vermontbiz.com/news/2025/may/26/2025-bob-awards-best-business',
-  ].join('\n'),
+  'gather.heading': 'Events & Catering',
+  'gather.image': '/media/party-platter.webp',
+  'gather.image_alt': 'A seafood platter prepared for a gathering at Jeff’s.',
+  'gather.body': 'We would love to host your celebrations, work gatherings, or large dinner parties in our Lounge or middle dining room. We also offer full service or drop-off food or bar service catering off-site! Tell us what you’re planning and we’ll help arrange the right space and menu.',
+  'gather.form_heading': 'Tell us about your party.',
+  'gather.form_body': 'Share your date, guest count, and what you have in mind. We’ll get in touch to discuss the space, menu, and availability.',
 
   'jobs.application_email': 'jamestjehle@gmail.com',
-  'jobs.heading': 'Join the team\nat Jeff’s.',
-  'jobs.intro': 'We’re hiring in downtown Saint Albans. Find your place in the kitchen with a fun, experienced team.',
-  'jobs.image': '/media/dining-room.jpg',
-  'jobs.image_alt': 'The warm main dining room with wooden booths and tables.',
+  'jobs.heading': 'Jobs at Jeff’s',
+  'jobs.intro': 'View current openings and apply below.',
+  'jobs.image': '/media/kitchen.webp',
+  'jobs.image_alt': 'Pans over the flame in the kitchen at Jeff’s Seafood.',
   'jobs.image_caption': '65 North Main Street · Saint Albans, Vermont',
-  'jobs.openings_note': 'Uniforms and paid time off are provided. The restaurant is closed Sundays and Mondays.',
-  'jobs.empty_note': 'There are no openings posted right now. Check back soon, or give us a call.',
+  'jobs.openings_note': 'See each position for shifts, experience, and responsibilities.',
+  'jobs.empty_note': 'There are no openings posted right now. Check back soon, or call us at',
 
-  'visit.eyebrow': 'Come to the green',
-  'visit.heading': 'Your table\nis waiting.',
-  'visit.reservations_note':
-    'Please call the restaurant to reserve. For other inquiries, requests, or special events, use the restaurant’s contact form.',
-  'visit.hours_open_days': 'Tuesday—Saturday',
-  'visit.hours_open_times': '11:00 AM—8:30 PM',
-  'visit.hours_extra': 'Limited menu 3:00—4:00 PM\nLounge 4:00 PM—close',
+  'visit.eyebrow': '65 North Main Street',
+  'visit.heading': 'Visit Jeff’s',
+  'visit.reservations_note': 'Please call for table reservations. For group events, visit Events & Catering.',
+  'visit.hours_open_days': 'Tuesday–Thursday',
+  'visit.hours_open_times': '11:00 AM–8:30 PM',
+  'visit.hours_second_days': 'Friday–Saturday',
+  'visit.hours_second_times': '11:00 AM–9:00 PM',
+  'visit.hours_extra': 'Limited menu: 3:00–4:00 PM\nLounge: 3:00 PM–close',
   'visit.hours_closed_days': 'Sunday & Monday',
   'visit.hours_closed_note': 'Closed',
   'visit.address': '65 North Main Street\nSaint Albans, Vermont 05478\nBeside Taylor Park',
@@ -341,53 +272,15 @@ export const DEFAULT_CONTENT: Record<string, string> = {
   'site.wordmark_lead': 'Jeff’s',
   'site.wordmark_small': 'Seafood',
   'site.phone_display': '(802) 524-6135',
-  'site.menus_url': 'https://jeffsseafoodvt.com/menus',
-  'site.contact_url': 'https://jeffsseafoodvt.com/#9348b19c-e100-4b57-87f3-917139bec823',
-  'site.maps_url':
-    'https://www.google.com/maps/search/?api=1&query=Jeff%27s+Maine+Seafood+65+North+Main+Street+Saint+Albans+VT+05478',
+  'site.maps_url': 'https://www.google.com/maps/search/?api=1&query=Jeff%27s+Maine+Seafood+65+North+Main+Street+Saint+Albans+VT+05478',
+  'site.reviews_url': 'https://www.google.com/maps?cid=14024873654844875743',
   'site.facebook_url': 'https://www.facebook.com/jeffsmaineseafood',
   'site.instagram_url': 'https://www.instagram.com/jeffsseafoodvt',
-  'site.tripadvisor_url':
-    'https://www.tripadvisor.com/Restaurant_Review-g57385-d1968473-Reviews-Jeff_s_Maine_Seafood-Saint_Albans_Vermont.html',
-  'site.footer_tagline':
-    'Fresh catch, local care, and a place at the table in historic downtown Saint Albans.',
   'site.footer_note': 'Gift cards available by phone or in person',
-  'site.seo_description':
-    'Fresh seafood, steak, pasta, and local ingredients in historic downtown Saint Albans, Vermont.',
+  'site.seo_description': 'Fresh seafood, steak, pasta, and cocktails in downtown Saint Albans, Vermont. View menus, plan a party, or explore jobs at Jeff’s.',
 };
 
-/** One line on a typed menu: a dish with its price, or a heading like "Appetizers". */
-export type Dish = {
-  kind: 'dish' | 'heading';
-  name: string;
-  description: string;
-  price: string;
-};
-
-export type MenuItem = {
-  id: string;
-  title: string;
-  blurb: string;
-  /** Typed dishes and prices. When present the menu gets its own page on the site. */
-  dishes?: Dish[];
-  /** Small print under a typed menu, e.g. "Prices subject to change". */
-  footnote?: string;
-  fileUrl: string | null;
-  fileType: string | null;
-  linkUrl: string | null;
-  sortOrder: number;
-  status: 'published' | 'draft';
-};
-
-/** Shown until the owners add their own menus in /admin. */
-export const DEFAULT_MENUS: MenuItem[] = [
-  { id: 'lunch', title: 'Lunch', blurb: 'Seafood favorites, salads, sandwiches, pasta, and midday specials.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 1, status: 'published' },
-  { id: 'dinner', title: 'Dinner', blurb: 'Fresh catch, steaks, chicken, pasta, and thoughtfully prepared entrées.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 2, status: 'published' },
-  { id: 'dessert', title: 'Dessert', blurb: 'A sweet finish, from familiar classics to house selections.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 3, status: 'published' },
-  { id: 'drinks', title: 'Drinks', blurb: 'Cocktails, local brews, and relaxed pours in the Lounge at Jeff’s.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 4, status: 'published' },
-  { id: 'wine', title: 'Wine', blurb: 'Bottles and glasses selected to meet seafood, steak, and the moment.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 5, status: 'published' },
-  { id: 'kids', title: 'Kids & platters', blurb: 'Choices for younger guests and seafood platters made for sharing.', fileUrl: null, fileType: null, linkUrl: null, sortOrder: 6, status: 'published' },
-];
+export const DEFAULT_MENUS = IMPORTED_MENUS;
 
 export type JobItem = {
   id: string;
