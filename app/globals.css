@@ -119,6 +119,8 @@ p { line-height: 1.55; }
 .menu-row-mark { color: var(--coral); font-size: 1rem; }
 .menu-media { position: sticky; top: 8rem; height: fit-content; }
 .menu-media img { height: clamp(25rem, 48vw, 39rem); object-fit: cover; object-position: center; filter: saturate(.82) contrast(1.04); }
+/* A framed print: cream mat, thin coral rule, soft shadow. On the image itself so any photo swapped in /admin gets it. */
+.menu-media img, .interactive-menu-photo img { box-sizing: border-box; width: 100%; padding: .7rem; border: 1px solid var(--coral); border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 .35rem rgba(242,238,229,.08), 0 1.4rem 2.6rem -1rem rgba(0,0,0,.55); }
 .menu-media-caption { display: grid; grid-template-columns: auto 1fr; gap: 1.3rem; padding: 1.35rem 0 1.7rem; border-bottom: 1px solid var(--line-light); }
 .menu-media-caption p { margin: 0; color: rgba(242,238,229,.72); font-size: .84rem; }
 .button-coral { width: 100%; margin-top: 1.35rem; color: var(--cream); background: var(--coral); }
